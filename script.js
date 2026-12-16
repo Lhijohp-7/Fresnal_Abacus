@@ -1,5 +1,4 @@
-
-/* FRESNEL ABACUS — COMMIT 18: LEVEL COMPLETION CELEBRATION */
+/* FRESNEL ABACUS — COMMIT 20: HIGH SCORE & SAVED PROGRESS */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -72,7 +71,60 @@ let audioContext = null;
 let canvasWidth = 800;
 let canvasHeight = 600;
 
-/* COMMIT 18: CELEBRATION PARTICLES */
+/* COMMIT 20: SAVED RECORD SYSTEM */
+
+const RECORD_KEY = "fresnelAbacusRecords";
+
+let bestScore = 0;
+let highestLevelReached = 1;
+
+function loadRecords() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECORD_KEY));
+
+    if (saved && typeof saved === "object") {
+      bestScore = Math.max(0, Number(saved.bestScore) || 0);
+      highestLevelReached = Math.min(
+        5,
+        Math.max(1, Number(saved.highestLevelReached) || 1)
+      );
+    }
+  } catch (error) {
+    bestScore = 0;
+    highestLevelReached = 1;
+  }
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(RECORD_KEY, JSON.stringify({
+      bestScore,
+      highestLevelReached
+    }));
+  } catch (error) {
+    // The game continues if browser storage is unavailable.
+  }
+}
+
+function updateRecords() {
+  let changed = false;
+
+  if (score > bestScore) {
+    bestScore = score;
+    changed = true;
+  }
+
+  if (levelIndex + 1 > highestLevelReached) {
+    highestLevelReached = levelIndex + 1;
+    changed = true;
+  }
+
+  if (changed) saveRecords();
+}
+
+loadRecords();
+
+/* CELEBRATION PARTICLES */
 
 let celebrationParticles = [];
 
@@ -83,12 +135,8 @@ function createCelebrationBurst() {
   const centerY = canvasHeight / 2;
 
   const colors = [
-    "#ffe7ae",
-    "#f2c879",
-    "#ffffff",
-    "#8ed8e5",
-    "#d9b878",
-    "#b5e5df"
+    "#ffe7ae", "#f2c879", "#ffffff",
+    "#8ed8e5", "#d9b878", "#b5e5df"
   ];
 
   for (let i = 0; i < 100; i++) {
@@ -114,12 +162,10 @@ function updateCelebrationParticles(delta) {
   celebrationParticles = celebrationParticles.filter(particle => {
     particle.x += particle.vx * delta;
     particle.y += particle.vy * delta;
-
     particle.vy += 115 * delta;
     particle.vx *= 0.985;
     particle.rotation += particle.spin * delta;
     particle.life -= particle.decay * delta;
-
     return particle.life > 0;
   });
 }
@@ -271,8 +317,8 @@ function startGame() {
   celebrationParticles = [];
 
   beginLevel();
-  resizeCanvas();
 
+  resizeCanvas();
   lastTime = performance.now();
   requestAnimationFrame(gameLoop);
   playTone(660, 0.2);
@@ -285,6 +331,7 @@ function beginLevel() {
   gameState = "playing";
   celebrationParticles = [];
 
+  updateRecords();
   updatePauseButton();
   draw();
 }
@@ -327,6 +374,7 @@ function gameLoop(timestamp) {
     if (timeLeft <= 0) {
       timeLeft = 0;
       gameState = "failed";
+      updateRecords();
       updatePauseButton();
       playTone(160, 0.5);
     }
@@ -349,19 +397,27 @@ function gameLoop(timestamp) {
 function adjustColumn(amount) {
   if (gameState !== "playing") return;
 
-  const next = Math.max(0, Math.min(12, values[selectedColumn] + amount));
+  const next = Math.max(
+    0,
+    Math.min(12, values[selectedColumn] + amount)
+  );
+
   if (next === values[selectedColumn]) return;
 
   values[selectedColumn] = next;
   score += 2;
+
+  updateRecords();
   playTone(amount > 0 ? 560 : 420, 0.06);
 
   if (values.every((value, index) =>
     value === levels[levelIndex].target[index]
   )) {
     score += Math.ceil(timeLeft) * 5;
-    gameState = "levelComplete";
 
+    updateRecords();
+
+    gameState = "levelComplete";
     createCelebrationBurst();
     updatePauseButton();
     playCelebrationSound();
@@ -379,6 +435,7 @@ function nextLevel() {
     playTone(620, 0.15);
   } else {
     gameState = "complete";
+    updateRecords();
     celebrationParticles = [];
     updatePauseButton();
     draw();
@@ -396,9 +453,11 @@ function replayExpedition() {
   levelIndex = 0;
   score = 0;
   celebrationParticles = [];
+
   gameArea.classList.remove("hidden");
   introScreen.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
+
   beginLevel();
   lastTime = performance.now();
   updatePauseButton();
@@ -408,12 +467,15 @@ function replayExpedition() {
 function returnToIntro() {
   gameState = "intro";
   celebrationParticles = [];
+
   gameArea.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
   introScreen.classList.remove("hidden");
+
   levelIndex = 0;
   score = 0;
   values = [];
+
   updatePauseButton();
   draw();
 }
@@ -498,6 +560,7 @@ function drawDistantLand(theme) {
   ctx.fill();
 
   const towerX = canvasWidth * 0.82;
+
   ctx.fillStyle = "rgba(5,17,26,.8)";
   ctx.fillRect(towerX, y - 65, 13, 65);
   ctx.fillRect(towerX - 5, y - 70, 23, 7);
@@ -560,7 +623,9 @@ function drawAtmosphere(theme) {
   if (weather === "sunset") {
     const sunX = canvasWidth * 0.22;
     const sunY = canvasHeight * 0.35;
-    const sun = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 95);
+    const sun = ctx.createRadialGradient(
+      sunX, sunY, 5, sunX, sunY, 95
+    );
 
     sun.addColorStop(0, "rgba(255,213,151,.75)");
     sun.addColorStop(0.35, "rgba(255,164,111,.2)");
@@ -592,6 +657,7 @@ function drawAtmosphere(theme) {
     }
 
     const flash = Math.max(0, Math.sin(animationTime * 1.7) - 0.94);
+
     if (flash > 0) {
       ctx.fillStyle = `rgba(190,220,240,${flash * 0.25})`;
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -600,10 +666,15 @@ function drawAtmosphere(theme) {
 
   if (weather === "fog") {
     for (let i = 0; i < 5; i++) {
-      const x = ((animationTime * 13 + i * 190) % (canvasWidth + 260)) - 130;
+      const x = (
+        (animationTime * 13 + i * 190) % (canvasWidth + 260)
+      ) - 130;
+
       const y = canvasHeight * (0.25 + i * 0.12);
 
-      const fog = ctx.createRadialGradient(x, y, 5, x, y, canvasWidth * 0.28);
+      const fog = ctx.createRadialGradient(
+        x, y, 5, x, y, canvasWidth * 0.28
+      );
 
       fog.addColorStop(0, "rgba(220,232,224,.12)");
       fog.addColorStop(1, "rgba(220,232,224,0)");
@@ -617,7 +688,9 @@ function drawAtmosphere(theme) {
     const moonX = canvasWidth * 0.78;
     const moonY = canvasHeight * 0.27;
 
-    const halo = ctx.createRadialGradient(moonX, moonY, 3, moonX, moonY, 100);
+    const halo = ctx.createRadialGradient(
+      moonX, moonY, 3, moonX, moonY, 100
+    );
 
     halo.addColorStop(0, "rgba(249,227,168,.35)");
     halo.addColorStop(1, "rgba(249,227,168,0)");
@@ -648,7 +721,10 @@ function drawBeaconGlow(theme) {
   ctx.translate(x, y);
   ctx.rotate(Math.sin(animationTime * 0.35) * 0.12);
 
-  const beam = ctx.createLinearGradient(0, 0, -canvasWidth * 0.55, 0);
+  const beam = ctx.createLinearGradient(
+    0, 0, -canvasWidth * 0.55, 0
+  );
+
   beam.addColorStop(0, "rgba(255,235,185,.2)");
   beam.addColorStop(1, "rgba(255,235,185,0)");
 
@@ -697,8 +773,10 @@ function drawProgressTracker() {
 
     ctx.beginPath();
     ctx.arc(x, lineY, current ? 8 : 6, 0, Math.PI * 2);
+
     ctx.fillStyle = completed ? "#e8c98d" :
       current ? "#fff0c6" : "#294b5c";
+
     ctx.fill();
 
     if (current) {
@@ -713,28 +791,55 @@ function drawProgressTracker() {
   }
 }
 
+/* HEADER WITH SAVED RECORDS */
+
 function drawHeader() {
   ctx.textAlign = "center";
   ctx.fillStyle = "#e8c98d";
   ctx.font = "bold 13px Georgia";
-  ctx.fillText("F R E S N E L   A B A C U S", canvasWidth / 2, 32);
+  ctx.fillText(
+    "F R E S N E L   A B A C U S",
+    canvasWidth / 2,
+    32
+  );
 
   ctx.fillStyle = "#ffffff";
   ctx.font = `bold ${canvasWidth < 420 ? 16 : 21}px Georgia`;
-  ctx.fillText(levels[levelIndex].name, canvasWidth / 2, 67);
+  ctx.fillText(
+    levels[levelIndex].name,
+    canvasWidth / 2,
+    67
+  );
 
   ctx.font = "13px Arial";
   ctx.fillStyle = "#d0dce0";
-  ctx.fillText(`LEVEL ${levelIndex + 1} OF 5`, canvasWidth / 2, 91);
+  ctx.fillText(
+    `LEVEL ${levelIndex + 1} OF 5`,
+    canvasWidth / 2,
+    91
+  );
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#e8c98d";
-  ctx.font = "bold 14px Arial";
-  ctx.fillText(`SCORE ${score}`, 22, 35);
+  ctx.font = "bold 13px Arial";
+  ctx.fillText(`SCORE ${score}`, 18, 35);
+
+  ctx.fillStyle = "#c4d4d8";
+  ctx.font = "10px Arial";
+  ctx.fillText(`BEST ${bestScore}`, 18, 53);
 
   ctx.textAlign = "right";
   ctx.fillStyle = timeLeft < 15 ? "#ff8a78" : "#ffffff";
-  ctx.fillText(`TIME ${Math.ceil(timeLeft)}s`, canvasWidth - 22, 35);
+  ctx.font = "bold 13px Arial";
+  ctx.fillText(`TIME ${Math.ceil(timeLeft)}s`, canvasWidth - 18, 35);
+
+  ctx.fillStyle = "#c4d4d8";
+  ctx.font = "10px Arial";
+  ctx.fillText(
+    `RECORD LEVEL ${highestLevelReached}/5`,
+    canvasWidth - 18,
+    53
+  );
 
   drawProgressTracker();
 }
@@ -785,6 +890,7 @@ function drawAbacus() {
 
     for (let bead = 0; bead < values[i]; bead++) {
       const y = top + 88 + bead * 13;
+
       const beadGradient = ctx.createRadialGradient(
         centerX - 5, y - 4, 2, centerX, y, 14
       );
@@ -988,7 +1094,9 @@ function draw() {
   drawAbacus();
   drawInstructions();
 
-  if (gameState === "paused") drawPauseOverlay();
+  if (gameState === "paused") {
+    drawPauseOverlay();
+  }
 
   if (gameState === "levelComplete") {
     drawOverlay(
@@ -997,7 +1105,6 @@ function draw() {
       levelIndex === 4 ? "FINISH EXPEDITION" : "NEXT LEVEL"
     );
 
-    // Draw celebration particles above the level-complete overlay.
     drawCelebrationParticles();
   }
 
@@ -1013,7 +1120,7 @@ function draw() {
   if (gameState === "complete") {
     drawEndScreen(
       "THE COAST IS SAFE!",
-      `All five levels complete. Final score: ${score}`,
+      `Final score: ${score}  •  Best: ${bestScore}`,
       "PLAY AGAIN",
       "MAIN MENU"
     );
@@ -1029,6 +1136,7 @@ function selectNext(direction) {
 
 function getCanvasPosition(event) {
   const rect = canvas.getBoundingClientRect();
+
   return {
     x: event.clientX - rect.left,
     y: event.clientY - rect.top
@@ -1068,6 +1176,7 @@ canvas.addEventListener("pointerdown", event => {
     } else if (pointInside(point, buttons.secondary)) {
       handleEndAction("menu");
     }
+
     return;
   }
 
@@ -1168,6 +1277,7 @@ window.addEventListener("keydown", event => {
 
 function updateSoundButton() {
   const button = document.getElementById("soundButton");
+
   if (button) {
     button.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
   }
@@ -1207,3 +1317,4 @@ startButton.addEventListener("click", startGame);
 
 resizeCanvas();
 updatePauseButton();
+updateSoundButton();
