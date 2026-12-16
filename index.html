@@ -54,6 +54,10 @@
           </p>
         </div>
 
+        <button id="howToPlayButton" class="primary-button">
+          HOW TO PLAY <span>⌄</span>
+        </button>
+
         <button id="startButton" class="primary-button">
           BEGIN EXPEDITION <span>→</span>
         </button>
@@ -61,6 +65,68 @@
         <div class="level-indicator">
           FIVE LEVELS · ONE LIGHTHOUSE · ONE CHALLENGE
         </div>
+      </div>
+
+      <div id="tutorialScreen" class="tutorial-screen hidden">
+        <div class="intro-label">KEEPER'S FIELD GUIDE</div>
+        <h1>HOW TO <span>PLAY</span></h1>
+
+        <p class="tutorial-description">
+          Restore the lighthouse by aligning every abacus column
+          with its matching target value.
+        </p>
+
+        <div class="tutorial-grid">
+          <div class="tutorial-card">
+            <div class="tutorial-number">01</div>
+            <div class="tutorial-icon">🎯</div>
+            <h2>STUDY THE TARGETS</h2>
+            <p>Look at the four target numbers displayed above the abacus.</p>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-number">02</div>
+            <div class="tutorial-icon">✦</div>
+            <h2>SELECT A COLUMN</h2>
+            <p>Choose one of the four columns using the arrow controls.</p>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-number">03</div>
+            <div class="tutorial-icon">＋</div>
+            <h2>ADJUST THE BEADS</h2>
+            <p>Increase or decrease the selected column until its value matches.</p>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-number">04</div>
+            <div class="tutorial-icon">🏆</div>
+            <h2>COMPLETE THE LEVEL</h2>
+            <p>Match all four targets before the countdown reaches zero.</p>
+          </div>
+        </div>
+
+        <div class="tutorial-controls">
+          <div>
+            <h2>LAPTOP CONTROLS</h2>
+            <p>← / → &nbsp; Select column</p>
+            <p>↑ / ↓ &nbsp; Adjust beads</p>
+            <p>M &nbsp; Toggle sound</p>
+            <p>ENTER &nbsp; Continue</p>
+          </div>
+
+          <div>
+            <h2>MOBILE CONTROLS</h2>
+            <p>← / → &nbsp; Select column</p>
+            <p>+ / − &nbsp; Adjust beads</p>
+            <p>SOUND ON &nbsp; Toggle audio</p>
+            <p>Touch the game board to select a column.</p>
+          </div>
+        </div>
+
+        <button id="tutorialBackButton" class="primary-button">
+          BACK TO EXPEDITION <span>←</span>
+        </button>
       </div>
 
       <div id="gameArea" class="game-area hidden">
