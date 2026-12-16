@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 14: PAUSE & RESUME SYSTEM */
+/* FRESNEL ABACUS — COMMIT 15: GAME OVER & RESTART SYSTEM */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -32,7 +32,7 @@ let audioContext = null;
 let canvasWidth = 800;
 let canvasHeight = 600;
 
-/* CREATE THE PAUSE BUTTON */
+/* PAUSE BUTTON */
 
 const pauseButton = document.createElement("button");
 
@@ -74,6 +74,8 @@ function updatePauseButton() {
   }
 }
 
+/* CANVAS SIZE */
+
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
   const width = Math.max(320, rect.width || 800);
@@ -90,6 +92,8 @@ function resizeCanvas() {
 }
 
 window.addEventListener("resize", resizeCanvas);
+
+/* SOUND */
 
 function playTone(frequency = 520, duration = 0.09) {
   if (!soundEnabled) return;
@@ -119,7 +123,7 @@ function playTone(frequency = 520, duration = 0.09) {
   } catch (error) {}
 }
 
-/* TUTORIAL NAVIGATION */
+/* TUTORIAL */
 
 function showTutorial() {
   if (gameState !== "intro") return;
@@ -179,8 +183,6 @@ function resumeGame() {
   if (gameState !== "paused") return;
 
   gameState = "playing";
-
-  // Reset timestamp so paused time is not deducted.
   lastTime = performance.now();
 
   updatePauseButton();
@@ -198,7 +200,7 @@ function togglePause() {
 
 pauseButton.addEventListener("click", togglePause);
 
-/* MAIN GAME LOOP */
+/* GAME LOOP */
 
 function gameLoop(timestamp) {
   if (gameState === "playing") {
@@ -254,6 +256,8 @@ function adjustColumn(amount) {
   draw();
 }
 
+/* LEVEL PROGRESSION */
+
 function nextLevel() {
   if (levelIndex < levels.length - 1) {
     levelIndex++;
@@ -266,16 +270,55 @@ function nextLevel() {
   }
 }
 
+/* COMMIT 15: RESTART SYSTEM */
+
+function retryLevel() {
+  if (gameState !== "failed") return;
+
+  beginLevel();
+  lastTime = performance.now();
+
+  playTone(620, 0.18);
+}
+
+function replayExpedition() {
+  levelIndex = 0;
+  score = 0;
+
+  gameArea.classList.remove("hidden");
+  introScreen.classList.add("hidden");
+  tutorialScreen.classList.add("hidden");
+
+  beginLevel();
+  lastTime = performance.now();
+
+  updatePauseButton();
+  playTone(660, 0.2);
+}
+
 function returnToIntro() {
   gameState = "intro";
+
   gameArea.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
   introScreen.classList.remove("hidden");
 
   levelIndex = 0;
   score = 0;
+  values = [];
 
   updatePauseButton();
+  draw();
+}
+
+function handleEndAction(action) {
+  if (action === "retry") {
+    retryLevel();
+  } else if (action === "replay") {
+    replayExpedition();
+  } else if (action === "menu") {
+    returnToIntro();
+  }
 }
 
 /* DRAWING UTILITIES */
@@ -318,7 +361,7 @@ function drawBackground() {
   }
 }
 
-/* FIVE-LEVEL EXPEDITION TRACKER */
+/* FIVE-LEVEL TRACKER */
 
 function drawProgressTracker() {
   const centerX = canvasWidth / 2;
@@ -356,13 +399,8 @@ function drawProgressTracker() {
     ctx.beginPath();
     ctx.arc(x, lineY, current ? 8 : 6, 0, Math.PI * 2);
 
-    if (completed) {
-      ctx.fillStyle = "#e8c98d";
-    } else if (current) {
-      ctx.fillStyle = "#fff0c6";
-    } else {
-      ctx.fillStyle = "#294b5c";
-    }
+    ctx.fillStyle = completed ? "#e8c98d" :
+      current ? "#fff0c6" : "#294b5c";
 
     ctx.fill();
 
@@ -506,6 +544,8 @@ function drawInstructions() {
   );
 }
 
+/* GENERAL OVERLAY */
+
 function drawOverlay(title, subtitle, buttonText) {
   ctx.fillStyle = "rgba(2,10,17,0.78)";
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -551,14 +591,9 @@ function drawPauseOverlay() {
   const x = (canvasWidth - width) / 2;
   const y = (canvasHeight - height) / 2;
 
-  roundedRect(
-    x, y, width, height, 20,
-    "#102e40",
-    "#e1c184"
-  );
+  roundedRect(x, y, width, height, 20, "#102e40", "#e1c184");
 
   ctx.textAlign = "center";
-
   ctx.fillStyle = "#f2d9a5";
   ctx.font = "bold 29px Georgia";
   ctx.fillText("EXPEDITION PAUSED", canvasWidth / 2, y + 58);
@@ -586,6 +621,90 @@ function drawPauseOverlay() {
   ctx.fillText("Press P or tap Resume to continue", canvasWidth / 2, y + 185);
 }
 
+/* NEW: TWO-BUTTON END SCREEN */
+
+function getEndButtons() {
+  const width = Math.min(canvasWidth - 36, 440);
+  const height = 230;
+  const x = (canvasWidth - width) / 2;
+  const y = (canvasHeight - height) / 2;
+  const gap = 12;
+  const buttonWidth = Math.min(175, (width - 48) / 2);
+  const totalWidth = buttonWidth * 2 + gap;
+  const startX = canvasWidth / 2 - totalWidth / 2;
+
+  return {
+    panel: { x, y, width, height },
+    primary: {
+      x: startX,
+      y: y + 145,
+      width: buttonWidth,
+      height: 46
+    },
+    secondary: {
+      x: startX + buttonWidth + gap,
+      y: y + 145,
+      width: buttonWidth,
+      height: 46
+    }
+  };
+}
+
+function drawEndScreen(title, subtitle, primaryText, secondaryText) {
+  ctx.fillStyle = "rgba(2,10,17,0.84)";
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+  const buttons = getEndButtons();
+  const panel = buttons.panel;
+
+  roundedRect(
+    panel.x, panel.y, panel.width, panel.height,
+    20, "#102e40", "#e1c184"
+  );
+
+  ctx.textAlign = "center";
+
+  ctx.fillStyle = "#f2d9a5";
+  ctx.font = `bold ${canvasWidth < 420 ? 22 : 27}px Georgia`;
+  ctx.fillText(title, canvasWidth / 2, panel.y + 55);
+
+  ctx.fillStyle = "#d4e0df";
+  ctx.font = "13px Arial";
+  ctx.fillText(subtitle, canvasWidth / 2, panel.y + 91);
+
+  drawEndButton(buttons.primary, primaryText, true);
+  drawEndButton(buttons.secondary, secondaryText, false);
+
+  ctx.fillStyle = "#8faab4";
+  ctx.font = "11px Arial";
+  ctx.fillText(
+    "Press ENTER to continue  •  ESC for menu",
+    canvasWidth / 2,
+    panel.y + 214
+  );
+}
+
+function drawEndButton(rect, label, primary) {
+  roundedRect(
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    9,
+    primary ? "#d7b273" : "#294b5c",
+    primary ? "#ffe0a0" : "#7896a1"
+  );
+
+  ctx.fillStyle = primary ? "#102b3a" : "#f2d9a5";
+  ctx.font = "bold 11px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    label,
+    rect.x + rect.width / 2,
+    rect.y + 28
+  );
+}
+
 /* MAIN DRAW FUNCTION */
 
 function draw() {
@@ -610,18 +729,20 @@ function draw() {
   }
 
   if (gameState === "failed") {
-    drawOverlay(
+    drawEndScreen(
       "THE LIGHT HAS FADED",
-      "Time ran out. Try the expedition again.",
-      "TRY AGAIN"
+      `You reached Level ${levelIndex + 1}. Score: ${score}`,
+      "RETRY LEVEL",
+      "MAIN MENU"
     );
   }
 
   if (gameState === "complete") {
-    drawOverlay(
+    drawEndScreen(
       "THE COAST IS SAFE!",
-      `All five levels complete. Score: ${score}`,
-      "PLAY AGAIN"
+      `All five levels complete. Final score: ${score}`,
+      "PLAY AGAIN",
+      "MAIN MENU"
     );
   }
 }
@@ -642,6 +763,15 @@ function getCanvasPosition(event) {
   };
 }
 
+function pointInside(point, rect) {
+  return (
+    point.x >= rect.x &&
+    point.x <= rect.x + rect.width &&
+    point.y >= rect.y &&
+    point.y <= rect.y + rect.height
+  );
+}
+
 /* CANVAS INTERACTION */
 
 canvas.addEventListener("pointerdown", event => {
@@ -660,7 +790,16 @@ canvas.addEventListener("pointerdown", event => {
   }
 
   if (gameState === "failed" || gameState === "complete") {
-    returnToIntro();
+    const buttons = getEndButtons();
+
+    if (pointInside(point, buttons.primary)) {
+      handleEndAction(
+        gameState === "failed" ? "retry" : "replay"
+      );
+    } else if (pointInside(point, buttons.secondary)) {
+      handleEndAction("menu");
+    }
+
     return;
   }
 
@@ -722,11 +861,21 @@ window.addEventListener("keydown", event => {
     return;
   }
 
-  if (
-    (gameState === "failed" || gameState === "complete") &&
-    event.key === "Enter"
-  ) {
-    returnToIntro();
+  if (gameState === "failed") {
+    if (event.key === "Enter" || event.key.toLowerCase() === "r") {
+      retryLevel();
+    } else if (event.key === "Escape") {
+      returnToIntro();
+    }
+    return;
+  }
+
+  if (gameState === "complete") {
+    if (event.key === "Enter" || event.key.toLowerCase() === "r") {
+      replayExpedition();
+    } else if (event.key === "Escape") {
+      returnToIntro();
+    }
     return;
   }
 
@@ -747,7 +896,7 @@ window.addEventListener("keydown", event => {
   }
 });
 
-/* SOUND CONTROLS */
+/* SOUND BUTTON */
 
 function updateSoundButton() {
   const button = document.getElementById("soundButton");
@@ -756,6 +905,8 @@ function updateSoundButton() {
     button.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
   }
 }
+
+/* MOBILE CONTROLS */
 
 document.getElementById("mobileLeft").addEventListener("click", () => {
   if (gameState === "playing") selectNext(-1);
