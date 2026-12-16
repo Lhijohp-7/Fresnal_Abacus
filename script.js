@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 12: INTERACTIVE TUTORIAL SYSTEM */
+/* FRESNEL ABACUS — COMMIT 14: PAUSE & RESUME SYSTEM */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -31,6 +31,48 @@ let soundEnabled = true;
 let audioContext = null;
 let canvasWidth = 800;
 let canvasHeight = 600;
+
+/* CREATE THE PAUSE BUTTON */
+
+const pauseButton = document.createElement("button");
+
+pauseButton.id = "pauseButton";
+pauseButton.textContent = "Ⅱ  PAUSE";
+pauseButton.setAttribute("aria-label", "Pause game");
+
+Object.assign(pauseButton.style, {
+  position: "absolute",
+  top: "12px",
+  right: "12px",
+  zIndex: "5",
+  padding: "10px 16px",
+  border: "1px solid rgba(242,217,165,.75)",
+  borderRadius: "8px",
+  color: "#f2d9a5",
+  background: "rgba(7,28,43,.94)",
+  fontSize: "11px",
+  fontWeight: "700",
+  letterSpacing: "1px",
+  cursor: "pointer",
+  display: "none",
+  touchAction: "manipulation"
+});
+
+gameArea.appendChild(pauseButton);
+
+function updatePauseButton() {
+  if (gameState === "playing") {
+    pauseButton.style.display = "block";
+    pauseButton.textContent = "Ⅱ  PAUSE";
+    pauseButton.setAttribute("aria-label", "Pause game");
+  } else if (gameState === "paused") {
+    pauseButton.style.display = "block";
+    pauseButton.textContent = "▶  RESUME";
+    pauseButton.setAttribute("aria-label", "Resume game");
+  } else {
+    pauseButton.style.display = "none";
+  }
+}
 
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
@@ -93,6 +135,8 @@ function hideTutorial() {
   playTone(480, 0.1);
 }
 
+/* START AND RESET */
+
 function startGame() {
   tutorialScreen.classList.add("hidden");
   introScreen.classList.add("hidden");
@@ -115,8 +159,46 @@ function beginLevel() {
   selectedColumn = 0;
   timeLeft = levels[levelIndex].time;
   gameState = "playing";
+
+  updatePauseButton();
   draw();
 }
+
+/* PAUSE AND RESUME */
+
+function pauseGame() {
+  if (gameState !== "playing") return;
+
+  gameState = "paused";
+  updatePauseButton();
+  playTone(380, 0.12);
+  draw();
+}
+
+function resumeGame() {
+  if (gameState !== "paused") return;
+
+  gameState = "playing";
+
+  // Reset timestamp so paused time is not deducted.
+  lastTime = performance.now();
+
+  updatePauseButton();
+  playTone(620, 0.12);
+  draw();
+}
+
+function togglePause() {
+  if (gameState === "playing") {
+    pauseGame();
+  } else if (gameState === "paused") {
+    resumeGame();
+  }
+}
+
+pauseButton.addEventListener("click", togglePause);
+
+/* MAIN GAME LOOP */
 
 function gameLoop(timestamp) {
   if (gameState === "playing") {
@@ -128,6 +210,7 @@ function gameLoop(timestamp) {
     if (timeLeft <= 0) {
       timeLeft = 0;
       gameState = "failed";
+      updatePauseButton();
       playTone(160, 0.5);
     }
   } else {
@@ -141,6 +224,8 @@ function gameLoop(timestamp) {
     requestAnimationFrame(gameLoop);
   }
 }
+
+/* COLUMN ADJUSTMENTS */
 
 function adjustColumn(amount) {
   if (gameState !== "playing") return;
@@ -162,6 +247,7 @@ function adjustColumn(amount) {
   )) {
     score += Math.ceil(timeLeft) * 5;
     gameState = "levelComplete";
+    updatePauseButton();
     playTone(780, 0.25);
   }
 
@@ -175,6 +261,7 @@ function nextLevel() {
     playTone(620, 0.15);
   } else {
     gameState = "complete";
+    updatePauseButton();
     draw();
   }
 }
@@ -184,9 +271,14 @@ function returnToIntro() {
   gameArea.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
   introScreen.classList.remove("hidden");
+
   levelIndex = 0;
   score = 0;
+
+  updatePauseButton();
 }
+
+/* DRAWING UTILITIES */
 
 function roundedRect(x, y, w, h, r, fill, stroke) {
   ctx.beginPath();
@@ -448,6 +540,54 @@ function drawOverlay(title, subtitle, buttonText) {
   ctx.fillText(buttonText, canvasWidth / 2, y + 139);
 }
 
+/* PAUSE OVERLAY */
+
+function drawPauseOverlay() {
+  ctx.fillStyle = "rgba(2,10,17,0.82)";
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+  const width = Math.min(canvasWidth - 36, 420);
+  const height = 205;
+  const x = (canvasWidth - width) / 2;
+  const y = (canvasHeight - height) / 2;
+
+  roundedRect(
+    x, y, width, height, 20,
+    "#102e40",
+    "#e1c184"
+  );
+
+  ctx.textAlign = "center";
+
+  ctx.fillStyle = "#f2d9a5";
+  ctx.font = "bold 29px Georgia";
+  ctx.fillText("EXPEDITION PAUSED", canvasWidth / 2, y + 58);
+
+  ctx.fillStyle = "#c0d0d4";
+  ctx.font = "14px Arial";
+  ctx.fillText("Take a moment, Keeper.", canvasWidth / 2, y + 94);
+
+  roundedRect(
+    canvasWidth / 2 - 105,
+    y + 118,
+    210,
+    45,
+    10,
+    "#d7b273",
+    "#f2d9a5"
+  );
+
+  ctx.fillStyle = "#102b3a";
+  ctx.font = "bold 14px Arial";
+  ctx.fillText("▶  RESUME GAME", canvasWidth / 2, y + 146);
+
+  ctx.fillStyle = "#8faab4";
+  ctx.font = "11px Arial";
+  ctx.fillText("Press P or tap Resume to continue", canvasWidth / 2, y + 185);
+}
+
+/* MAIN DRAW FUNCTION */
+
 function draw() {
   drawBackground();
 
@@ -456,6 +596,10 @@ function draw() {
   drawHeader();
   drawAbacus();
   drawInstructions();
+
+  if (gameState === "paused") {
+    drawPauseOverlay();
+  }
 
   if (gameState === "levelComplete") {
     drawOverlay(
@@ -482,6 +626,8 @@ function draw() {
   }
 }
 
+/* COLUMN SELECTION */
+
 function selectNext(direction) {
   selectedColumn = (selectedColumn + direction + 4) % 4;
   draw();
@@ -496,10 +642,17 @@ function getCanvasPosition(event) {
   };
 }
 
+/* CANVAS INTERACTION */
+
 canvas.addEventListener("pointerdown", event => {
   event.preventDefault();
 
   const point = getCanvasPosition(event);
+
+  if (gameState === "paused") {
+    resumeGame();
+    return;
+  }
 
   if (gameState === "levelComplete") {
     nextLevel();
@@ -548,11 +701,19 @@ canvas.addEventListener("pointerdown", event => {
   }
 });
 
+/* KEYBOARD CONTROLS */
+
 window.addEventListener("keydown", event => {
   if (event.key.toLowerCase() === "m") {
     soundEnabled = !soundEnabled;
     updateSoundButton();
     playTone(650, 0.08);
+    return;
+  }
+
+  if (event.key.toLowerCase() === "p") {
+    event.preventDefault();
+    togglePause();
     return;
   }
 
@@ -586,6 +747,8 @@ window.addEventListener("keydown", event => {
   }
 });
 
+/* SOUND CONTROLS */
+
 function updateSoundButton() {
   const button = document.getElementById("soundButton");
 
@@ -616,8 +779,13 @@ document.getElementById("soundButton").addEventListener("click", () => {
   playTone(650, 0.08);
 });
 
+/* BUTTON CONNECTIONS */
+
 howToPlayButton.addEventListener("click", showTutorial);
 tutorialBackButton.addEventListener("click", hideTutorial);
 startButton.addEventListener("click", startGame);
 
+/* INITIAL SETUP */
+
 resizeCanvas();
+updatePauseButton();
