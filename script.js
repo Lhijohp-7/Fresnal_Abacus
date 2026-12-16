@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 16: FIVE UNIQUE LEVEL ENVIRONMENTS */
+/* FRESNEL ABACUS — COMMIT 18: LEVEL CELEBRATION SYSTEM */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -71,6 +71,132 @@ let soundEnabled = true;
 let audioContext = null;
 let canvasWidth = 800;
 let canvasHeight = 600;
+
+/* CELEBRATION PARTICLES */
+
+let celebrationParticles = [];
+let celebrationFlash = 0;
+let celebrationTextTimer = 0;
+
+function createCelebrationBurst() {
+  celebrationParticles = [];
+
+  const centerX = canvasWidth / 2;
+  const centerY = canvasHeight * 0.43;
+  const particleCount = 100;
+
+  for (let i = 0; i < particleCount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.5 + Math.random() * 5;
+
+    celebrationParticles.push({
+      x: centerX + (Math.random() - 0.5) * 100,
+      y: centerY + (Math.random() - 0.5) * 45,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      size: 2 + Math.random() * 4,
+      life: 1,
+      decay: 0.008 + Math.random() * 0.012,
+      rotation: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 0.18,
+      shape: Math.random() > 0.5 ? "circle" : "diamond",
+      color: [
+        "#ffe7a8",
+        "#d9b878",
+        "#fff5d6",
+        "#8dd8dc",
+        "#f5bd72"
+      ][Math.floor(Math.random() * 5)]
+    });
+  }
+
+  celebrationFlash = 1;
+  celebrationTextTimer = 2.2;
+}
+
+function updateCelebration(delta) {
+  celebrationParticles.forEach(particle => {
+    particle.x += particle.vx;
+    particle.y += particle.vy;
+    particle.vy += 0.035;
+    particle.vx *= 0.99;
+    particle.life -= particle.decay * (delta * 60);
+    particle.rotation += particle.spin;
+  });
+
+  celebrationParticles = celebrationParticles.filter(
+    particle => particle.life > 0
+  );
+
+  celebrationFlash = Math.max(0, celebrationFlash - delta * 1.3);
+  celebrationTextTimer = Math.max(0, celebrationTextTimer - delta);
+}
+
+function drawCelebrationParticles() {
+  if (celebrationFlash > 0) {
+    const flash = ctx.createRadialGradient(
+      canvasWidth / 2,
+      canvasHeight * 0.43,
+      5,
+      canvasWidth / 2,
+      canvasHeight * 0.43,
+      canvasWidth * 0.65
+    );
+
+    flash.addColorStop(
+      0,
+      `rgba(255,225,160,${celebrationFlash * 0.18})`
+    );
+    flash.addColorStop(1, "rgba(255,225,160,0)");
+
+    ctx.fillStyle = flash;
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+  }
+
+  celebrationParticles.forEach(particle => {
+    ctx.save();
+    ctx.translate(particle.x, particle.y);
+    ctx.rotate(particle.rotation);
+    ctx.globalAlpha = Math.max(0, particle.life);
+    ctx.fillStyle = particle.color;
+    ctx.shadowColor = particle.color;
+    ctx.shadowBlur = 12;
+
+    if (particle.shape === "diamond") {
+      ctx.beginPath();
+      ctx.moveTo(0, -particle.size);
+      ctx.lineTo(particle.size, 0);
+      ctx.lineTo(0, particle.size);
+      ctx.lineTo(-particle.size, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, particle.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  });
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+
+  if (celebrationTextTimer > 0 && gameState === "levelComplete") {
+    const pulse = 1 + Math.sin(animationTime * 7) * 0.035;
+
+    ctx.save();
+    ctx.translate(canvasWidth / 2, canvasHeight * 0.19);
+    ctx.scale(pulse, pulse);
+    ctx.textAlign = "center";
+    ctx.font = "bold 13px Georgia";
+    ctx.fillStyle = "#fff0c6";
+    ctx.shadowColor = "#f4d69a";
+    ctx.shadowBlur = 18;
+    ctx.fillText("✦  BEACON SUCCESSFULLY ALIGNED  ✦", 0, 0);
+    ctx.restore();
+  }
+}
 
 /* PAUSE BUTTON */
 
@@ -161,6 +287,12 @@ function playTone(frequency = 520, duration = 0.09) {
   } catch (error) {}
 }
 
+function playVictorySound() {
+  playTone(660, 0.15);
+  setTimeout(() => playTone(790, 0.17), 130);
+  setTimeout(() => playTone(990, 0.25), 270);
+}
+
 /* TUTORIAL */
 
 function showTutorial() {
@@ -185,6 +317,8 @@ function startGame() {
 
   levelIndex = 0;
   score = 0;
+  celebrationParticles = [];
+  celebrationFlash = 0;
 
   beginLevel();
   resizeCanvas();
@@ -233,10 +367,10 @@ pauseButton.addEventListener("click", togglePause);
 /* GAME LOOP */
 
 function gameLoop(timestamp) {
+  const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
+
   if (gameState === "playing") {
-    const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
     timeLeft -= delta;
-    animationTime += delta;
 
     if (timeLeft <= 0) {
       timeLeft = 0;
@@ -244,10 +378,10 @@ function gameLoop(timestamp) {
       updatePauseButton();
       playTone(160, 0.5);
     }
-  } else {
-    animationTime += 0.016;
   }
 
+  animationTime += delta;
+  updateCelebration(delta);
   draw();
   lastTime = timestamp;
 
@@ -274,7 +408,8 @@ function adjustColumn(amount) {
     score += Math.ceil(timeLeft) * 5;
     gameState = "levelComplete";
     updatePauseButton();
-    playTone(780, 0.25);
+    createCelebrationBurst();
+    playVictorySound();
   }
 
   draw();
@@ -289,8 +424,10 @@ function nextLevel() {
     playTone(620, 0.15);
   } else {
     gameState = "complete";
+    createCelebrationBurst();
     updatePauseButton();
     draw();
+    playVictorySound();
   }
 }
 
@@ -304,6 +441,8 @@ function retryLevel() {
 function replayExpedition() {
   levelIndex = 0;
   score = 0;
+  celebrationParticles = [];
+  celebrationFlash = 0;
   gameArea.classList.remove("hidden");
   introScreen.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
@@ -321,6 +460,8 @@ function returnToIntro() {
   levelIndex = 0;
   score = 0;
   values = [];
+  celebrationParticles = [];
+  celebrationFlash = 0;
   updatePauseButton();
   draw();
 }
@@ -349,7 +490,7 @@ function roundedRect(x, y, w, h, r, fill, stroke) {
   }
 }
 
-/* COMMIT 16: UNIQUE LEVEL ENVIRONMENTS */
+/* UNIQUE LEVEL ENVIRONMENTS */
 
 function drawBackground() {
   const theme = levels[levelIndex] || levels[0];
@@ -404,7 +545,6 @@ function drawDistantLand(theme) {
   ctx.closePath();
   ctx.fill();
 
-  // Distant lighthouse silhouette
   const towerX = canvasWidth * 0.82;
   ctx.fillStyle = "rgba(5,17,26,.8)";
   ctx.fillRect(towerX, y - 65, 13, 65);
@@ -451,7 +591,6 @@ function drawSea(theme) {
 function drawAtmosphere(theme) {
   const weather = theme.weather;
 
-  // Floating stars and distant lights
   for (let i = 0; i < 45; i++) {
     const x = (i * 137.5) % canvasWidth;
     const y = (i * 83.7) % (canvasHeight * 0.53);
@@ -489,7 +628,6 @@ function drawAtmosphere(theme) {
   }
 
   if (weather === "storm") {
-    // Moving rain
     ctx.strokeStyle = "rgba(190,218,230,.25)";
     ctx.lineWidth = 1;
 
@@ -503,7 +641,6 @@ function drawAtmosphere(theme) {
       ctx.stroke();
     }
 
-    // Occasional distant lightning glow
     const flash = Math.max(0, Math.sin(animationTime * 1.7) - 0.94);
     if (flash > 0) {
       ctx.fillStyle = `rgba(190,220,240,${flash * 0.25})`;
@@ -529,7 +666,6 @@ function drawAtmosphere(theme) {
   }
 
   if (weather === "night") {
-    // Bright celestial halo
     const moonX = canvasWidth * 0.78;
     const moonY = canvasHeight * 0.27;
 
@@ -933,6 +1069,8 @@ function draw() {
       "MAIN MENU"
     );
   }
+
+  drawCelebrationParticles();
 }
 
 /* COLUMN SELECTION */
