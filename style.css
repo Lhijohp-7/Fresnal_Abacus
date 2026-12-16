@@ -1,12 +1,11 @@
 
-/* FRESNEL ABACUS — COMMIT 4: PREMIUM GAME INTERFACE */
+/* FRESNEL ABACUS — COMMIT 7: MOBILE CONTROL DESIGN */
 
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
   --navy: #071c2b;
   --deep: #06131e;
-  --ocean: #10364b;
   --gold: #d9b878;
   --light-gold: #f2d9a5;
   --white: #f3f0e8;
@@ -45,8 +44,8 @@ button {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(circle at 15% 20%, rgba(225, 189, 125, 0.07), transparent 20%),
-    radial-gradient(circle at 85% 75%, rgba(61, 141, 164, 0.09), transparent 25%);
+    radial-gradient(circle at 15% 20%, rgba(225,189,125,.07), transparent 20%),
+    radial-gradient(circle at 85% 75%, rgba(61,141,164,.09), transparent 25%);
 }
 
 .ocean-background::before,
@@ -58,13 +57,13 @@ button {
   left: -30%;
   bottom: -190px;
   border-radius: 50%;
-  border-top: 1px solid rgba(150, 204, 215, 0.18);
+  border-top: 1px solid rgba(150,204,215,.18);
   animation: oceanDrift 12s ease-in-out infinite alternate;
 }
 
 .ocean-background::after {
   bottom: -220px;
-  border-color: rgba(217, 184, 120, 0.15);
+  border-color: rgba(217,184,120,.15);
   animation-delay: -5s;
 }
 
@@ -78,7 +77,7 @@ button {
   z-index: 1;
   width: min(100% - 32px, 1050px);
   min-height: 100vh;
-  margin: 0 auto;
+  margin: auto;
   display: flex;
   flex-direction: column;
 }
@@ -89,7 +88,7 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  border-bottom: 1px solid rgba(217, 184, 120, 0.25);
+  border-bottom: 1px solid rgba(217,184,120,.25);
 }
 
 .brand {
@@ -100,14 +99,12 @@ button {
   letter-spacing: 3px;
 }
 
-.brand span:last-child {
-  color: var(--white);
-}
+.brand span:last-child { color: var(--white); }
 
 .brand-icon {
   margin-right: 7px;
   color: #f1d79e;
-  text-shadow: 0 0 14px rgba(241, 215, 158, 0.7);
+  text-shadow: 0 0 14px rgba(241,215,158,.7);
 }
 
 .edition {
@@ -134,14 +131,8 @@ button {
 }
 
 @keyframes introReveal {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .intro-label {
@@ -158,12 +149,11 @@ button {
   font-size: clamp(32px, 6vw, 58px);
   line-height: 1.2;
   letter-spacing: 2px;
-  text-shadow: 0 5px 30px rgba(0, 0, 0, 0.4);
 }
 
 .intro-screen h1 span {
   color: var(--light-gold);
-  text-shadow: 0 0 24px rgba(217, 184, 120, 0.25);
+  text-shadow: 0 0 24px rgba(217,184,120,.25);
 }
 
 .intro-description {
@@ -184,7 +174,7 @@ button {
   background:
     radial-gradient(ellipse at 50% 100%, #24556a, transparent 60%),
     linear-gradient(180deg, #102e43, #0b2537 75%, #102f40);
-  border: 1px solid rgba(217, 184, 120, 0.2);
+  border: 1px solid rgba(217,184,120,.2);
 }
 
 .moon {
@@ -195,7 +185,7 @@ button {
   right: 65px;
   border-radius: 50%;
   background: #f0d9a7;
-  box-shadow: 0 0 35px rgba(240, 217, 167, 0.35);
+  box-shadow: 0 0 35px rgba(240,217,167,.35);
 }
 
 .lighthouse {
@@ -252,9 +242,7 @@ button {
   border: 1px solid #d9b878;
 }
 
-.tower-window.second {
-  top: 57px;
-}
+.tower-window.second { top: 57px; }
 
 .tower-base {
   position: absolute;
@@ -275,14 +263,14 @@ button {
   height: 65px;
   transform: rotate(-12deg);
   transform-origin: left center;
-  background: linear-gradient(90deg, rgba(255, 225, 161, 0.45), transparent);
+  background: linear-gradient(90deg, rgba(255,225,161,.45), transparent);
   clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
   animation: beamSweep 5s ease-in-out infinite alternate;
 }
 
 @keyframes beamSweep {
-  from { transform: rotate(-18deg); opacity: 0.45; }
-  to { transform: rotate(12deg); opacity: 0.9; }
+  from { transform: rotate(-18deg); opacity: .45; }
+  to { transform: rotate(12deg); opacity: .9; }
 }
 
 .ocean-waves {
@@ -293,16 +281,16 @@ button {
   height: 75px;
   border-radius: 50% 50% 0 0;
   background: linear-gradient(180deg, #1b5268, #092536);
-  border-top: 2px solid rgba(183, 220, 220, 0.25);
+  border-top: 2px solid rgba(183,220,220,.25);
 }
 
 .mission-card {
   max-width: 500px;
   margin: 20px auto;
   padding: 17px 22px;
-  border: 1px solid rgba(217, 184, 120, 0.32);
+  border: 1px solid rgba(217,184,120,.32);
   border-radius: 12px;
-  background: rgba(7, 27, 41, 0.7);
+  background: rgba(7,27,41,.7);
 }
 
 .mission-card span {
@@ -331,24 +319,19 @@ button {
   font-size: 12px;
   letter-spacing: 2px;
   cursor: pointer;
-  box-shadow: 0 8px 28px rgba(217, 184, 120, 0.17);
-  transition: transform 0.25s, box-shadow 0.25s, filter 0.25s;
+  box-shadow: 0 8px 28px rgba(217,184,120,.17);
+  transition: transform .25s, box-shadow .25s, filter .25s;
 }
 
-.primary-button span {
-  margin-left: 12px;
-  font-size: 18px;
-}
+.primary-button span { margin-left: 12px; font-size: 18px; }
 
 .primary-button:hover {
   transform: translateY(-3px);
   filter: brightness(1.08);
-  box-shadow: 0 12px 32px rgba(217, 184, 120, 0.3);
+  box-shadow: 0 12px 32px rgba(217,184,120,.3);
 }
 
-.primary-button:active {
-  transform: scale(0.97);
-}
+.primary-button:active { transform: scale(.97); }
 
 .level-indicator {
   margin-top: 22px;
@@ -362,15 +345,15 @@ button {
   max-width: 850px;
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid rgba(217, 184, 120, 0.38);
+  border: 1px solid rgba(217,184,120,.38);
   border-radius: 16px;
   background: #071b28;
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4);
-  animation: gameReveal 0.6s ease both;
+  box-shadow: 0 18px 60px rgba(0,0,0,.4);
+  animation: gameReveal .6s ease both;
 }
 
 @keyframes gameReveal {
-  from { opacity: 0; transform: scale(0.97); }
+  from { opacity: 0; transform: scale(.97); }
   to { opacity: 1; transform: scale(1); }
 }
 
@@ -382,9 +365,43 @@ button {
   cursor: pointer;
 }
 
-.hidden {
-  display: none !important;
+.mobile-controls {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  padding: 12px;
+  border-top: 1px solid rgba(217,184,120,.25);
+  background: #091e2b;
 }
+
+.mobile-controls button {
+  min-height: 48px;
+  border: 1px solid rgba(217,184,120,.55);
+  border-radius: 10px;
+  color: #f2d9a5;
+  background: linear-gradient(145deg, #173b4d, #0d2637);
+  font-size: 23px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .2s, transform .2s, box-shadow .2s;
+}
+
+.mobile-controls button:active {
+  transform: scale(.94);
+  background: #b58c52;
+  color: #102333;
+  box-shadow: 0 0 15px rgba(217,184,120,.3);
+}
+
+.mobile-controls #soundButton {
+  grid-column: 1 / -1;
+  min-height: 38px;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.hidden { display: none !important; }
 
 footer {
   min-height: 48px;
@@ -392,25 +409,18 @@ footer {
   align-items: center;
   justify-content: center;
   color: #78929d;
-  border-top: 1px solid rgba(217, 184, 120, 0.17);
+  border-top: 1px solid rgba(217,184,120,.17);
   font-size: 10px;
   letter-spacing: 3px;
   text-align: center;
 }
 
 @media (max-width: 600px) {
-  #game {
-    width: min(100% - 20px, 1050px);
-  }
+  #game { width: min(100% - 20px, 1050px); }
 
-  .topbar {
-    min-height: 62px;
-  }
+  .topbar { min-height: 62px; }
 
-  .brand {
-    font-size: 15px;
-    letter-spacing: 2px;
-  }
+  .brand { font-size: 15px; letter-spacing: 2px; }
 
   .edition {
     max-width: 130px;
@@ -418,61 +428,36 @@ footer {
     line-height: 1.5;
   }
 
-  #gameScreen {
-    padding: 18px 0;
-  }
+  #gameScreen { padding: 18px 0; }
 
-  .intro-screen {
-    padding: 20px 4px;
-  }
+  .intro-screen { padding: 20px 4px; }
 
-  .intro-label {
-    font-size: 9px;
-    letter-spacing: 2px;
-  }
+  .intro-label { font-size: 9px; letter-spacing: 2px; }
 
-  .intro-description {
-    font-size: 13px;
-  }
+  .intro-description { font-size: 13px; }
 
-  .lighthouse-art {
-    height: 190px;
-  }
+  .lighthouse-art { height: 190px; }
 
-  .mission-card {
-    padding: 14px;
-  }
+  .mission-card { padding: 14px; }
 
-  #gameCanvas {
-    height: 530px;
-  }
+  #gameCanvas { height: 460px; }
 
-  footer {
-    font-size: 8px;
-    letter-spacing: 1.5px;
-  }
+  .mobile-controls { display: grid; }
+
+  footer { font-size: 8px; letter-spacing: 1.5px; }
 }
 
 @media (max-width: 380px) {
-  .brand {
-    font-size: 13px;
-  }
-
-  .edition {
-    max-width: 110px;
-    font-size: 7px;
-  }
-
-  #gameCanvas {
-    height: 500px;
-  }
+  .brand { font-size: 13px; }
+  .edition { max-width: 110px; font-size: 7px; }
+  #gameCanvas { height: 440px; }
+  .mobile-controls { gap: 6px; padding: 9px; }
+  .mobile-controls button { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }
