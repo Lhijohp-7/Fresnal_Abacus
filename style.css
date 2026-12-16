@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 13: PREMIUM TUTORIAL SCREEN DESIGN */
+/* FRESNEL ABACUS — COMMIT 16: FIVE LEVEL ENVIRONMENTS */
 
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
@@ -35,9 +35,7 @@ body {
     linear-gradient(150deg, #0b2638, #04121d 75%);
 }
 
-button {
-  font: inherit;
-}
+button { font: inherit; }
 
 .ocean-background {
   position: fixed;
@@ -68,6 +66,8 @@ button {
   border-color: rgba(217,184,120,.15);
   animation-delay: -5s;
 }
+
+/* ENVIRONMENT ANIMATIONS */
 
 @keyframes oceanDrift {
   from { transform: translateX(-3%) rotate(-2deg); }
@@ -122,6 +122,35 @@ button {
 @keyframes tutorialGlow {
   0%, 100% { box-shadow: 0 0 18px rgba(217,184,120,.05); }
   50% { box-shadow: 0 0 28px rgba(217,184,120,.15); }
+}
+
+/* FIVE LEVEL ATMOSPHERES */
+
+@keyframes sunriseAtmosphere {
+  0%, 100% { opacity: .45; transform: scale(1); }
+  50% { opacity: .85; transform: scale(1.08); }
+}
+
+@keyframes oceanAtmosphere {
+  0%, 100% { opacity: .3; transform: translateX(-2%); }
+  50% { opacity: .8; transform: translateX(2%); }
+}
+
+@keyframes stormAtmosphere {
+  0%, 88%, 100% { opacity: .08; }
+  90% { opacity: .42; }
+  93% { opacity: .12; }
+  96% { opacity: .3; }
+}
+
+@keyframes fogAtmosphere {
+  0%, 100% { transform: translateX(-5%); opacity: .25; }
+  50% { transform: translateX(5%); opacity: .65; }
+}
+
+@keyframes finalAtmosphere {
+  0%, 100% { opacity: .3; transform: scale(.95); }
+  50% { opacity: .8; transform: scale(1.08); }
 }
 
 #game {
@@ -440,7 +469,7 @@ button {
   letter-spacing: 2px;
 }
 
-/* COMMIT 13 — TUTORIAL SCREEN */
+/* TUTORIAL SCREEN */
 
 .tutorial-screen {
   width: 100%;
@@ -451,9 +480,7 @@ button {
   animation: tutorialReveal .75s ease both;
 }
 
-.tutorial-screen .intro-label {
-  margin-bottom: 12px;
-}
+.tutorial-screen .intro-label { margin-bottom: 12px; }
 
 .tutorial-screen h2 {
   color: var(--white);
@@ -487,8 +514,7 @@ button {
   overflow: hidden;
   border: 1px solid rgba(217,184,120,.25);
   border-radius: 13px;
-  background:
-    linear-gradient(145deg, rgba(19,53,70,.94), rgba(7,27,41,.96));
+  background: linear-gradient(145deg, rgba(19,53,70,.94), rgba(7,27,41,.96));
   box-shadow: 0 9px 28px rgba(0,0,0,.18);
   transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
   animation: cardReveal .65s ease both;
@@ -597,9 +623,7 @@ button {
   font-weight: 700;
 }
 
-.tutorial-screen .primary-button {
-  margin-top: 12px;
-}
+.tutorial-screen .primary-button { margin-top: 12px; }
 
 .tutorial-screen .primary-button:hover {
   animation: tutorialGlow 2s ease-in-out infinite;
@@ -638,6 +662,93 @@ button {
   );
 }
 
+/* LEVEL ENVIRONMENT FRAME */
+
+.game-area::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease, background 1s ease;
+}
+
+/* LEVEL 1 — GOLDEN SUNRISE */
+
+.game-area.level-1 {
+  border-color: rgba(239,190,117,.65);
+  box-shadow: 0 18px 60px rgba(0,0,0,.4), 0 0 30px rgba(236,169,93,.12);
+}
+
+.game-area.level-1::after {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(255,192,112,.24), transparent 48%),
+    linear-gradient(180deg, rgba(128,91,57,.12), transparent 65%);
+  animation: sunriseAtmosphere 8s ease-in-out infinite;
+}
+
+/* LEVEL 2 — DEEP BLUE OCEAN */
+
+.game-area.level-2 {
+  border-color: rgba(81,179,211,.65);
+  box-shadow: 0 18px 60px rgba(0,0,0,.4), 0 0 32px rgba(49,163,208,.15);
+}
+
+.game-area.level-2::after {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 15% 35%, rgba(34,145,199,.2), transparent 45%),
+    radial-gradient(ellipse at 85% 75%, rgba(41,112,177,.2), transparent 45%);
+  animation: oceanAtmosphere 10s ease-in-out infinite;
+}
+
+/* LEVEL 3 — APPROACHING STORM */
+
+.game-area.level-3 {
+  border-color: rgba(151,158,183,.65);
+  box-shadow: 0 18px 60px rgba(0,0,0,.4), 0 0 32px rgba(119,137,177,.13);
+}
+
+.game-area.level-3::after {
+  opacity: 1;
+  background:
+    linear-gradient(120deg, transparent 20%, rgba(145,160,192,.14), transparent 70%),
+    radial-gradient(ellipse at 50% 0%, rgba(110,124,157,.2), transparent 60%);
+  animation: stormAtmosphere 9s linear infinite;
+}
+
+/* LEVEL 4 — FOGBOUND CHANNEL */
+
+.game-area.level-4 {
+  border-color: rgba(166,199,205,.65);
+  box-shadow: 0 18px 60px rgba(0,0,0,.4), 0 0 32px rgba(160,205,208,.12);
+}
+
+.game-area.level-4::after {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 10% 50%, rgba(188,218,218,.18), transparent 50%),
+    radial-gradient(ellipse at 90% 35%, rgba(164,207,213,.17), transparent 48%);
+  animation: fogAtmosphere 12s ease-in-out infinite;
+}
+
+/* LEVEL 5 — THE FINAL LENS */
+
+.game-area.level-5 {
+  border-color: rgba(255,213,135,.8);
+  box-shadow: 0 18px 60px rgba(0,0,0,.4), 0 0 38px rgba(255,197,111,.2);
+}
+
+.game-area.level-5::after {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255,207,125,.2), transparent 52%),
+    radial-gradient(ellipse at 50% 0%, rgba(245,171,91,.16), transparent 45%);
+  animation: finalAtmosphere 6s ease-in-out infinite;
+}
+
 #gameCanvas {
   position: relative;
   z-index: 0;
@@ -649,6 +760,8 @@ button {
 }
 
 .mobile-controls {
+  position: relative;
+  z-index: 2;
   display: none;
   grid-template-columns: repeat(4, 1fr);
   gap: 9px;
@@ -736,9 +849,7 @@ footer {
 
   footer { font-size: 8px; letter-spacing: 1.5px; }
 
-  .tutorial-screen {
-    padding: 25px 5px 30px;
-  }
+  .tutorial-screen { padding: 25px 5px 30px; }
 
   .tutorial-description {
     font-size: 13px;
@@ -770,38 +881,30 @@ footer {
     margin: 18px 0;
   }
 
-  .tutorial-controls > div {
-    padding: 13px 11px;
-  }
+  .tutorial-controls > div { padding: 13px 11px; }
 
-  .tutorial-controls h3 {
-    font-size: 11px;
-  }
+  .tutorial-controls h3 { font-size: 11px; }
 
-  .tutorial-controls p {
-    font-size: 10px;
-  }
+  .tutorial-controls p { font-size: 10px; }
 }
 
 @media (max-width: 380px) {
   .brand { font-size: 13px; }
   .edition { max-width: 110px; font-size: 7px; }
   #gameCanvas { height: 440px; }
+
   .mobile-controls { gap: 6px; padding: 9px; }
+
   .mobile-controls button { min-height: 44px; }
 
-  .tutorial-grid {
-    grid-template-columns: 1fr;
-  }
+  .tutorial-grid { grid-template-columns: 1fr; }
 
   .tutorial-card {
     min-height: auto;
     padding: 17px;
   }
 
-  .tutorial-controls {
-    grid-template-columns: 1fr;
-  }
+  .tutorial-controls { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
