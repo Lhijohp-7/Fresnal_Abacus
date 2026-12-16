@@ -1,24 +1,262 @@
-/* COMMIT 21 — PREMIUM ACHIEVEMENT & VICTORY POLISH */
 
-@keyframes achievementReveal {
-  0% { opacity: 0; transform: translateY(20px) scale(.94); }
-  70% { transform: translateY(-3px) scale(1.02); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #061525;
+  --deep: #0b263b;
+  --gold: #e9bd70;
+  --light-gold: #ffe4a9;
+  --white: #f7f5ef;
+  --muted: #b6cbd4;
+  --teal: #36c5bd;
+  --coral: #ff947c;
 }
 
-@keyframes medalShine {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
+* {
+  box-sizing: border-box;
 }
 
-@keyframes victoryGlow {
-  0%, 100% { box-shadow: 0 0 20px rgba(217,184,120,.12); }
-  50% { box-shadow: 0 0 45px rgba(217,184,120,.35); }
+html {
+  min-height: 100%;
+  background: #061525;
 }
 
-@keyframes trophyFloat {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-9px) rotate(3deg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--white);
+  font-family: 'Montserrat', sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(45,143,166,.35), transparent 48%),
+    linear-gradient(145deg, #102e48, #071a2c 55%, #03101e);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .23;
+  background-image:
+    radial-gradient(circle at 15% 20%, #ffe4a9 1px, transparent 2px),
+    radial-gradient(circle at 80% 35%, #8be5e2 1px, transparent 2px),
+    radial-gradient(circle at 40% 75%, #ffffff 1px, transparent 2px);
+  background-size: 95px 95px, 130px 130px, 170px 170px;
+  animation: stars 18s linear infinite;
+}
+
+@keyframes stars {
+  from { transform: translateY(0); }
+  to { transform: translateY(-45px); }
+}
+
+.hidden {
+  display: none !important;
+}
+
+#game,
+#introScreen,
+#tutorialScreen,
+#gameArea {
+  position: relative;
+  z-index: 1;
+}
+
+#game {
+  width: 100%;
+  min-height: 100vh;
+  padding: 25px 16px 45px;
+  background: transparent;
+}
+
+#introScreen {
+  width: min(760px, 100%);
+  min-height: 570px;
+  margin: 20px auto;
+  padding: 55px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid rgba(233,189,112,.48);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(8,34,52,.62), rgba(3,17,31,.94)),
+    radial-gradient(ellipse at 50% 35%, rgba(36,150,170,.38), transparent 65%);
+  box-shadow: 0 25px 90px rgba(0,0,0,.4), 0 0 45px rgba(54,197,189,.09);
+  overflow: hidden;
+}
+
+#introScreen::before {
+  content: "✦";
+  color: var(--light-gold);
+  font-size: 30px;
+  position: absolute;
+  top: 28px;
+  animation: trophyFloat 3s ease-in-out infinite;
+}
+
+#introScreen h1,
+#introScreen h2 {
+  font-family: 'Cinzel', Georgia, serif;
+  color: var(--light-gold);
+  letter-spacing: 3px;
+  text-shadow: 0 0 25px rgba(233,189,112,.35);
+}
+
+#introScreen h1 {
+  font-size: clamp(32px, 7vw, 57px);
+  margin: 12px 0;
+}
+
+#introScreen p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+#introScreen button,
+#tutorialScreen button,
+.primary-button,
+.secondary-button {
+  min-height: 48px;
+  padding: 13px 24px;
+  margin: 8px;
+  border-radius: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+
+#introScreen button:hover,
+#tutorialScreen button:hover,
+.primary-button:hover,
+.secondary-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 25px rgba(233,189,112,.25);
+}
+
+#startButton,
+.primary-button {
+  color: #102538;
+  background: linear-gradient(135deg, #ffe4a9, #d9a957);
+  border: 1px solid #fff0c9;
+}
+
+#howToPlayButton,
+#tutorialBackButton,
+.secondary-button {
+  color: var(--light-gold);
+  background: rgba(27,71,91,.8);
+  border: 1px solid rgba(233,189,112,.5);
+}
+
+#tutorialScreen {
+  width: min(760px, 100%);
+  margin: 20px auto;
+  padding: 30px;
+  border-radius: 24px;
+  border: 1px solid rgba(233,189,112,.4);
+  background: linear-gradient(145deg, #123a50, #071a2b);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+#tutorialScreen h1,
+#tutorialScreen h2 {
+  font-family: 'Cinzel', Georgia, serif;
+  color: var(--light-gold);
+  text-align: center;
+}
+
+#tutorialScreen p,
+#tutorialScreen li {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+#gameArea {
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid rgba(233,189,112,.4);
+  border-radius: 25px;
+  background: linear-gradient(145deg, rgba(16,54,73,.92), rgba(4,20,34,.96));
+  box-shadow: 0 25px 75px rgba(0,0,0,.42), 0 0 35px rgba(54,197,189,.08);
+  overflow: hidden;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: min(690px, 78vh);
+  min-height: 510px;
+  border-radius: 17px;
+  background: linear-gradient(#174a66, #092a42 65%, #061b2d);
+  touch-action: none;
+}
+
+#pauseButton {
+  border: 1px solid var(--gold) !important;
+  border-radius: 10px !important;
+  color: var(--light-gold) !important;
+  background: rgba(5,24,39,.95) !important;
+  font-family: 'Montserrat', sans-serif !important;
+  font-weight: 800 !important;
+  box-shadow: 0 5px 20px rgba(0,0,0,.25);
+  touch-action: manipulation;
+}
+
+.mobile-controls {
+  width: min(440px, 100%);
+  margin: 15px auto 5px;
+  padding: 17px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  border: 1px solid rgba(233,189,112,.35);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(23,73,91,.95), rgba(5,29,45,.98));
+  box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+
+.mobile-controls button {
+  min-width: 0;
+  min-height: 58px;
+  border: 1px solid rgba(255,228,169,.65);
+  border-radius: 14px;
+  color: #102b3b;
+  background: linear-gradient(145deg, #ffe5ad, #d6a453);
+  font-size: 23px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 5px 0 #8e6538, 0 8px 16px rgba(0,0,0,.22);
+  transition: transform .12s, box-shadow .12s;
+}
+
+.mobile-controls button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #8e6538;
+}
+
+#soundButton {
+  display: block;
+  min-height: 42px;
+  margin: 12px auto 4px;
+  padding: 10px 22px;
+  border: 1px solid rgba(54,197,189,.6);
+  border-radius: 12px;
+  color: #b6fff0;
+  background: rgba(12,65,72,.8);
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .achievement,
@@ -26,30 +264,18 @@
 .medal-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(217,184,120,.38);
-  border-radius: 13px;
-  background: linear-gradient(145deg, rgba(18,48,65,.96), rgba(5,21,34,.96));
-  box-shadow: 0 12px 35px rgba(0,0,0,.25);
+  border: 1px solid rgba(233,189,112,.5);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #17435a, #071d30);
+  box-shadow: 0 12px 35px rgba(0,0,0,.3);
   animation: achievementReveal .65s ease both;
-}
-
-.achievement::after,
-.achievement-card::after,
-.medal-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.08) 45%, transparent 70%);
-  background-size: 200% 100%;
-  animation: medalShine 5s linear infinite;
 }
 
 .achievement h2,
 .achievement-card h2,
 .medal-card h2 {
   color: var(--light-gold);
-  font-family: 'Cinzel', serif;
+  font-family: 'Cinzel', Georgia, serif;
   letter-spacing: 2px;
 }
 
@@ -68,30 +294,7 @@
   justify-content: center;
   font-size: clamp(38px, 7vw, 64px);
   animation: trophyFloat 3s ease-in-out infinite;
-  filter: drop-shadow(0 0 16px rgba(242,217,165,.35));
-}
-
-.victory-screen,
-#victoryScreen,
-.final-victory {
-  text-align: center;
-  animation: achievementReveal .8s ease both;
-}
-
-.victory-screen h1,
-#victoryScreen h1,
-.final-victory h1 {
-  color: var(--light-gold);
-  font-family: 'Cinzel', serif;
-  font-size: clamp(30px, 6vw, 56px);
-  letter-spacing: 3px;
-  text-shadow: 0 0 28px rgba(217,184,120,.35);
-}
-
-.victory-screen,
-#victoryScreen,
-.final-victory {
-  animation: victoryGlow 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 16px rgba(242,217,165,.5));
 }
 
 .achievement-list,
@@ -102,12 +305,78 @@
   margin: 22px 0;
 }
 
-.achievement-list > *,
-.medal-grid > * {
-  min-width: 0;
+.victory-screen,
+#victoryScreen,
+.final-victory {
+  text-align: center;
+  animation: victoryGlow 4s ease-in-out infinite;
+}
+
+.victory-screen h1,
+#victoryScreen h1,
+.final-victory h1 {
+  color: var(--light-gold);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(30px, 6vw, 56px);
+  letter-spacing: 3px;
+  text-shadow: 0 0 28px rgba(233,189,112,.45);
+}
+
+@keyframes achievementReveal {
+  0% { opacity: 0; transform: translateY(20px) scale(.94); }
+  70% { transform: translateY(-3px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes victoryGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(233,189,112,.12); }
+  50% { box-shadow: 0 0 45px rgba(233,189,112,.35); }
+}
+
+@keyframes trophyFloat {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-9px) rotate(3deg); }
 }
 
 @media (max-width: 600px) {
+  #game {
+    padding: 10px 7px 25px;
+  }
+
+  #introScreen {
+    min-height: 80vh;
+    margin: 5px auto;
+    padding: 35px 18px;
+    border-radius: 20px;
+  }
+
+  #introScreen h1 {
+    letter-spacing: 1px;
+  }
+
+  #gameArea {
+    padding: 6px;
+    border-radius: 17px;
+  }
+
+  #gameCanvas {
+    height: 560px;
+    min-height: 500px;
+    max-height: 72vh;
+  }
+
+  .mobile-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+
+  .mobile-controls button {
+    min-height: 62px;
+    font-size: 25px;
+  }
+
   .achievement-list,
   .medal-grid {
     grid-template-columns: 1fr;
@@ -116,20 +385,30 @@
   .victory-screen h1,
   #victoryScreen h1,
   .final-victory h1 {
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
+  }
+
+  #tutorialScreen {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  #gameCanvas {
+    height: 520px;
+    min-height: 480px;
+  }
+
+  #pauseButton {
+    padding: 8px 10px !important;
+    font-size: 10px !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .achievement,
-  .achievement-card,
-  .medal-card,
-  .victory-screen,
-  #victoryScreen,
-  .final-victory,
-  .medal-icon,
-  .trophy-icon,
-  .victory-icon {
-    animation: none !important;
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
