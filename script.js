@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 21: ACHIEVEMENT MEDAL SYSTEM */
+/* FRESNEL ABACUS — FINAL GAMEPLAY & TIMER FIX */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -12,267 +12,173 @@ const howToPlayButton = document.getElementById("howToPlayButton");
 const tutorialBackButton = document.getElementById("tutorialBackButton");
 
 const levels = [
-  { name:"THE FIRST BEACON", target:[2,4,3,5], time:90,
-    sky:["#17445c","#0c3045","#071d30"], glow:"#f4d69a", sea:"#12475a", weather:"calm" },
-  { name:"THE COASTAL WATCH", target:[5,2,6,3], time:85,
-    sky:["#704c49","#382f43","#111f35"], glow:"#ffc47d", sea:"#244052", weather:"sunset" },
-  { name:"THE STORM APPROACHES", target:[7,4,2,6], time:80,
-    sky:["#27394a","#172b3a","#071722"], glow:"#a9cbd7", sea:"#102e40", weather:"storm" },
-  { name:"THE FOGBOUND CHANNEL", target:[3,8,5,7], time:75,
-    sky:["#71868b","#344d5a","#142b3a"], glow:"#e1e6d8", sea:"#294c59", weather:"fog" },
-  { name:"THE FINAL LENS", target:[8,3,9,5], time:70,
-    sky:["#151e46","#101c38","#061522"], glow:"#f9e3a8", sea:"#102b48", weather:"night" }
+  { name:"THE FIRST BEACON", target:[2,4,3,5], time:90, sky:["#17445c","#0c3045","#071d30"], glow:"#f4d69a", sea:"#12475a" },
+  { name:"THE COASTAL WATCH", target:[5,2,6,3], time:85, sky:["#704c49","#382f43","#111f35"], glow:"#ffc47d", sea:"#244052" },
+  { name:"THE STORM APPROACHES", target:[7,4,2,6], time:80, sky:["#27394a","#172b3a","#071722"], glow:"#a9cbd7", sea:"#102e40" },
+  { name:"THE FOGBOUND CHANNEL", target:[3,8,5,7], time:75, sky:["#71868b","#344d5a","#142b3a"], glow:"#e1e6d8", sea:"#294c59" },
+  { name:"THE FINAL LENS", target:[8,3,9,5], time:70, sky:["#151e46","#101c38","#061522"], glow:"#f9e3a8", sea:"#102b48" }
 ];
 
 let levelIndex = 0;
-let values = [];
+let values = [0,0,0,0];
 let selectedColumn = 0;
 let score = 0;
 let timeLeft = 0;
-let lastTime = 0;
 let gameState = "intro";
 let animationTime = 0;
+let lastTime = 0;
 let soundEnabled = true;
 let audioContext = null;
 let canvasWidth = 800;
 let canvasHeight = 600;
-
-/* SAVED RECORDS */
+let particles = [];
 
 const RECORD_KEY = "fresnelAbacusRecords";
-let bestScore = 0;
-let highestLevelReached = 1;
-
-function loadRecords() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(RECORD_KEY));
-    if (saved && typeof saved === "object") {
-      bestScore = Math.max(0, Number(saved.bestScore) || 0);
-      highestLevelReached = Math.min(5, Math.max(1, Number(saved.highestLevelReached) || 1));
-    }
-  } catch (error) {
-    bestScore = 0;
-    highestLevelReached = 1;
-  }
-}
-
-function saveRecords() {
-  try {
-    localStorage.setItem(RECORD_KEY, JSON.stringify({ bestScore, highestLevelReached }));
-  } catch (error) {}
-}
-
-function updateRecords() {
-  let changed = false;
-  if (score > bestScore) {
-    bestScore = score;
-    changed = true;
-  }
-  if (levelIndex + 1 > highestLevelReached) {
-    highestLevelReached = levelIndex + 1;
-    changed = true;
-  }
-  if (changed) saveRecords();
-}
-
-loadRecords();
-
-/* COMMIT 21: ACHIEVEMENTS */
-
 const ACHIEVEMENT_KEY = "fresnelAbacusAchievements";
 
-const achievementList = [
-  {
-    id: "firstBeacon",
-    title: "FIRST BEACON",
-    description: "Completed Level 1",
-    medal: "I",
-    level: 1
-  },
-  {
-    id: "stormKeeper",
-    title: "STORM KEEPER",
-    description: "Completed Level 3",
-    medal: "III",
-    level: 3
-  },
-  {
-    id: "masterNavigator",
-    title: "MASTER NAVIGATOR",
-    description: "Completed all five levels",
-    medal: "V",
-    level: 5
-  }
-];
-
+let bestScore = 0;
+let highestLevelReached = 1;
 let unlockedAchievements = [];
 let achievementToast = null;
 let achievementToastTimer = 0;
 
-function loadAchievements() {
+const achievements = [
+  {id:"firstBeacon", title:"FIRST BEACON", medal:"I", level:1},
+  {id:"stormKeeper", title:"STORM KEEPER", medal:"III", level:3},
+  {id:"masterNavigator", title:"MASTER NAVIGATOR", medal:"V", level:5}
+];
+
+function loadSavedData() {
   try {
-    const saved = JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY));
-    if (Array.isArray(saved)) {
-      unlockedAchievements = saved.filter(id =>
-        achievementList.some(item => item.id === id)
-      );
+    const record = JSON.parse(localStorage.getItem(RECORD_KEY));
+    if (record) {
+      bestScore = Number(record.bestScore) || 0;
+      highestLevelReached = Math.min(5, Math.max(1, Number(record.highestLevelReached) || 1));
     }
-  } catch (error) {
-    unlockedAchievements = [];
-  }
+
+    const medals = JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY));
+    if (Array.isArray(medals)) unlockedAchievements = medals;
+  } catch(error) {}
 }
 
-function saveAchievements() {
+function saveRecords() {
+  try {
+    localStorage.setItem(RECORD_KEY, JSON.stringify({
+      bestScore,
+      highestLevelReached
+    }));
+  } catch(error) {}
+}
+
+function updateRecords() {
+  bestScore = Math.max(bestScore, score);
+  highestLevelReached = Math.max(highestLevelReached, levelIndex + 1);
+  saveRecords();
+}
+
+function unlockAchievement(level) {
+  const medal = achievements.find(item => item.level === level);
+  if (!medal || unlockedAchievements.includes(medal.id)) return;
+
+  unlockedAchievements.push(medal.id);
   try {
     localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(unlockedAchievements));
-  } catch (error) {}
-}
+  } catch(error) {}
 
-function unlockAchievement(levelNumber) {
-  const achievement = achievementList.find(item => item.level === levelNumber);
-
-  if (!achievement || unlockedAchievements.includes(achievement.id)) return;
-
-  unlockedAchievements.push(achievement.id);
-  saveAchievements();
-
-  achievementToast = achievement;
+  achievementToast = medal;
   achievementToastTimer = 4.5;
-
-  playAchievementSound();
+  playTone(850, .18);
 }
 
-loadAchievements();
+loadSavedData();
 
-function drawAchievementToast() {
-  if (!achievementToast || achievementToastTimer <= 0) return;
+/* AUDIO */
 
-  const width = Math.min(canvasWidth - 36, 340);
-  const height = 58;
-  const x = (canvasWidth - width) / 2;
-  const y = canvasHeight - 125;
-  const fade = Math.min(1, achievementToastTimer, (4.5 - achievementToastTimer) * 3);
+function playTone(frequency = 520, duration = .1) {
+  if (!soundEnabled) return;
 
-  ctx.save();
-  ctx.globalAlpha = Math.max(0, fade);
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
 
-  roundedRect(x, y, width, height, 12, "rgba(9,35,49,.96)", "#e8c98d");
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
 
-  ctx.beginPath();
-  ctx.arc(x + 30, y + 29, 17, 0, Math.PI * 2);
-  ctx.fillStyle = "#d7b273";
-  ctx.fill();
-
-  ctx.fillStyle = "#102b3a";
-  ctx.font = "bold 11px Georgia";
-  ctx.textAlign = "center";
-  ctx.fillText(achievementToast.medal, x + 30, y + 33);
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#f2d9a5";
-  ctx.font = "bold 12px Arial";
-  ctx.fillText("ACHIEVEMENT UNLOCKED", x + 57, y + 23);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 13px Georgia";
-  ctx.fillText(achievementToast.title, x + 57, y + 42);
-
-  ctx.restore();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(.07, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch(error) {}
 }
 
-function playAchievementSound() {
-  playTone(740, 0.12);
-  setTimeout(() => playTone(930, 0.16), 130);
-  setTimeout(() => playTone(1100, 0.22), 270);
+function updateSoundButton() {
+  const button = document.getElementById("soundButton");
+  if (button) button.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
 }
 
-/* CELEBRATION PARTICLES */
-
-let celebrationParticles = [];
-
-function createCelebrationBurst() {
-  celebrationParticles = [];
-  const centerX = canvasWidth / 2;
-  const centerY = canvasHeight / 2;
-  const colors = ["#ffe7ae","#f2c879","#ffffff","#8ed8e5","#d9b878","#b5e5df"];
-
-  for (let i = 0; i < 100; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 70 + Math.random() * 230;
-
-    celebrationParticles.push({
-      x: centerX + (Math.random() - 0.5) * 100,
-      y: centerY + (Math.random() - 0.5) * 60,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 45,
-      size: 2 + Math.random() * 4,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      life: 1,
-      decay: 0.45 + Math.random() * 0.45,
-      rotation: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 7
-    });
-  }
-}
-
-function updateCelebrationParticles(delta) {
-  celebrationParticles = celebrationParticles.filter(p => {
-    p.x += p.vx * delta;
-    p.y += p.vy * delta;
-    p.vy += 115 * delta;
-    p.vx *= 0.985;
-    p.rotation += p.spin * delta;
-    p.life -= p.decay * delta;
-    return p.life > 0;
-  });
-}
-
-function drawCelebrationParticles() {
-  ctx.save();
-  celebrationParticles.forEach(p => {
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rotation);
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 12;
-    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.8);
-    ctx.restore();
-  });
-  ctx.restore();
-}
+document.getElementById("soundButton").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  updateSoundButton();
+  playTone(650, .08);
+});
 
 /* PAUSE BUTTON */
 
 const pauseButton = document.createElement("button");
 pauseButton.id = "pauseButton";
-pauseButton.textContent = "Ⅱ  PAUSE";
+pauseButton.textContent = "Ⅱ PAUSE";
 pauseButton.setAttribute("aria-label", "Pause game");
 
 Object.assign(pauseButton.style, {
-  position:"absolute", top:"12px", right:"12px", zIndex:"5",
-  padding:"10px 16px", border:"1px solid rgba(242,217,165,.75)",
-  borderRadius:"8px", color:"#f2d9a5", background:"rgba(7,28,43,.94)",
-  fontSize:"11px", fontWeight:"700", letterSpacing:"1px",
-  cursor:"pointer", display:"none", touchAction:"manipulation"
+  position:"absolute",
+  top:"12px",
+  right:"12px",
+  zIndex:"5",
+  padding:"10px 16px",
+  border:"1px solid #e9bd70",
+  borderRadius:"9px",
+  color:"#ffe4a9",
+  background:"rgba(5,24,39,.95)",
+  fontWeight:"bold",
+  cursor:"pointer",
+  display:"none",
+  touchAction:"manipulation"
 });
 
 gameArea.appendChild(pauseButton);
 
 function updatePauseButton() {
-  if (gameState === "playing") {
-    pauseButton.style.display = "block";
-    pauseButton.textContent = "Ⅱ  PAUSE";
-    pauseButton.setAttribute("aria-label", "Pause game");
-  } else if (gameState === "paused") {
-    pauseButton.style.display = "block";
-    pauseButton.textContent = "▶  RESUME";
-    pauseButton.setAttribute("aria-label", "Resume game");
-  } else {
-    pauseButton.style.display = "none";
-  }
+  pauseButton.style.display =
+    gameState === "playing" || gameState === "paused" ? "block" : "none";
+
+  pauseButton.textContent = gameState === "paused" ? "▶ RESUME" : "Ⅱ PAUSE";
 }
+
+function pauseGame() {
+  if (gameState !== "playing") return;
+  gameState = "paused";
+  updatePauseButton();
+  draw();
+}
+
+function resumeGame() {
+  if (gameState !== "paused") return;
+  gameState = "playing";
+  lastTime = performance.now();
+  updatePauseButton();
+  draw();
+}
+
+function togglePause() {
+  if (gameState === "playing") pauseGame();
+  else if (gameState === "paused") resumeGame();
+}
+
+pauseButton.addEventListener("click", togglePause);
 
 /* CANVAS SIZE */
 
@@ -285,6 +191,7 @@ function resizeCanvas() {
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
   canvasWidth = width;
   canvasHeight = height;
   draw();
@@ -292,64 +199,34 @@ function resizeCanvas() {
 
 window.addEventListener("resize", resizeCanvas);
 
-/* SOUND */
-
-function playTone(frequency = 520, duration = 0.09) {
-  if (!soundEnabled) return;
-
-  try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
-
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.07, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-    oscillator.start();
-    oscillator.stop(audioContext.currentTime + duration);
-  } catch (error) {}
-}
-
-function playCelebrationSound() {
-  playTone(660, 0.18);
-  setTimeout(() => playTone(820, 0.18), 140);
-  setTimeout(() => playTone(1040, 0.28), 280);
-}
-
-/* TUTORIAL */
+/* SCREENS */
 
 function showTutorial() {
-  if (gameState !== "intro") return;
   introScreen.classList.add("hidden");
   tutorialScreen.classList.remove("hidden");
-  playTone(580, 0.1);
+  playTone(580);
 }
 
 function hideTutorial() {
   tutorialScreen.classList.add("hidden");
   introScreen.classList.remove("hidden");
-  playTone(480, 0.1);
+  playTone(480);
 }
 
-/* START AND RESET */
-
 function startGame() {
-  tutorialScreen.classList.add("hidden");
   introScreen.classList.add("hidden");
+  tutorialScreen.classList.add("hidden");
   gameArea.classList.remove("hidden");
+
   levelIndex = 0;
   score = 0;
-  celebrationParticles = [];
+  particles = [];
+
   beginLevel();
   resizeCanvas();
   lastTime = performance.now();
   requestAnimationFrame(gameLoop);
-  playTone(660, 0.2);
+  playTone(660, .2);
 }
 
 function beginLevel() {
@@ -357,71 +234,46 @@ function beginLevel() {
   selectedColumn = 0;
   timeLeft = levels[levelIndex].time;
   gameState = "playing";
-  celebrationParticles = [];
+  particles = [];
+
   updateRecords();
   updatePauseButton();
   draw();
 }
 
-/* PAUSE AND RESUME */
-
-function pauseGame() {
-  if (gameState !== "playing") return;
-  gameState = "paused";
-  updatePauseButton();
-  playTone(380, 0.12);
-  draw();
-}
-
-function resumeGame() {
-  if (gameState !== "paused") return;
-  gameState = "playing";
-  lastTime = performance.now();
-  updatePauseButton();
-  playTone(620, 0.12);
-  draw();
-}
-
-function togglePause() {
-  if (gameState === "playing") pauseGame();
-  else if (gameState === "paused") resumeGame();
-}
-
-pauseButton.addEventListener("click", togglePause);
-
-/* GAME LOOP */
+/* TIMER AND GAME LOOP */
 
 function gameLoop(timestamp) {
-  const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
+  const delta = Math.min((timestamp - lastTime) / 1000, .1);
+  lastTime = timestamp;
 
   if (gameState === "playing") {
-    timeLeft -= delta;
-    animationTime += delta;
+    timeLeft = Math.max(0, timeLeft - delta);
 
     if (timeLeft <= 0) {
-      timeLeft = 0;
       gameState = "failed";
       updateRecords();
       updatePauseButton();
-      playTone(160, 0.5);
+      playTone(160, .5);
     }
-  } else {
-    animationTime += delta;
   }
+
+  animationTime += delta;
 
   if (achievementToastTimer > 0) {
     achievementToastTimer -= delta;
     if (achievementToastTimer <= 0) achievementToast = null;
   }
 
-  updateCelebrationParticles(delta);
+  updateParticles(delta);
   draw();
-  lastTime = timestamp;
 
-  if (gameState !== "intro") requestAnimationFrame(gameLoop);
+  if (gameState !== "intro") {
+    requestAnimationFrame(gameLoop);
+  }
 }
 
-/* COLUMN ADJUSTMENTS */
+/* GAMEPLAY */
 
 function adjustColumn(amount) {
   if (gameState !== "playing") return;
@@ -432,35 +284,36 @@ function adjustColumn(amount) {
   values[selectedColumn] = next;
   score += 2;
   updateRecords();
-  playTone(amount > 0 ? 560 : 420, 0.06);
+  playTone(amount > 0 ? 560 : 420, .06);
 
   if (values.every((value, index) => value === levels[levelIndex].target[index])) {
     score += Math.ceil(timeLeft) * 5;
     updateRecords();
-
-    /* Unlock the medal for the level just completed. */
     unlockAchievement(levelIndex + 1);
-
     gameState = "levelComplete";
-    createCelebrationBurst();
+    createParticles();
     updatePauseButton();
-    playCelebrationSound();
+    playTone(850, .2);
   }
 
   draw();
 }
 
-/* LEVEL PROGRESSION */
+function selectNext(direction) {
+  if (gameState !== "playing") return;
+  selectedColumn = (selectedColumn + direction + 4) % 4;
+  draw();
+}
 
 function nextLevel() {
-  if (levelIndex < levels.length - 1) {
+  if (levelIndex < 4) {
     levelIndex++;
     beginLevel();
-    playTone(620, 0.15);
+    lastTime = performance.now();
+    playTone(620, .15);
   } else {
     gameState = "complete";
     updateRecords();
-    celebrationParticles = [];
     updatePauseButton();
     draw();
   }
@@ -470,42 +323,27 @@ function retryLevel() {
   if (gameState !== "failed") return;
   beginLevel();
   lastTime = performance.now();
-  playTone(620, 0.18);
 }
 
 function replayExpedition() {
   levelIndex = 0;
   score = 0;
-  celebrationParticles = [];
-  gameArea.classList.remove("hidden");
-  introScreen.classList.add("hidden");
-  tutorialScreen.classList.add("hidden");
   beginLevel();
   lastTime = performance.now();
-  updatePauseButton();
-  playTone(660, 0.2);
 }
 
 function returnToIntro() {
   gameState = "intro";
-  celebrationParticles = [];
   gameArea.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
   introScreen.classList.remove("hidden");
   levelIndex = 0;
   score = 0;
-  values = [];
+  values = [0,0,0,0];
   updatePauseButton();
-  draw();
 }
 
-function handleEndAction(action) {
-  if (action === "retry") retryLevel();
-  else if (action === "replay") replayExpedition();
-  else if (action === "menu") returnToIntro();
-}
-
-/* DRAWING UTILITIES */
+/* DRAWING HELPERS */
 
 function roundedRect(x, y, w, h, r, fill, stroke) {
   ctx.beginPath();
@@ -521,614 +359,585 @@ function roundedRect(x, y, w, h, r, fill, stroke) {
   }
 }
 
-/* LEVEL ENVIRONMENTS */
-
 function drawBackground() {
-  const theme = levels[levelIndex] || levels[0];
+  const theme = levels[levelIndex];
   const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+
   gradient.addColorStop(0, theme.sky[0]);
-  gradient.addColorStop(0.58, theme.sky[1]);
+  gradient.addColorStop(.58, theme.sky[1]);
   gradient.addColorStop(1, theme.sky[2]);
+
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-  drawHorizon(theme);
-  drawDistantLand(theme);
-  drawSea(theme);
-  drawAtmosphere(theme);
-  drawBeaconGlow(theme);
-}
+  const horizon = canvasHeight * .57;
 
-function drawHorizon(theme) {
-  const y = canvasHeight * 0.57;
-  ctx.fillStyle = "rgba(4,15,25,.35)";
-  ctx.fillRect(0, y, canvasWidth, canvasHeight - y);
-  ctx.strokeStyle = theme.glow;
-  ctx.globalAlpha = 0.18;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, y);
-  ctx.lineTo(canvasWidth, y);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-}
+  ctx.fillStyle = "rgba(4,15,25,.4)";
+  ctx.fillRect(0, horizon, canvasWidth, canvasHeight - horizon);
 
-function drawDistantLand(theme) {
-  const y = canvasHeight * 0.57;
-  ctx.fillStyle = "rgba(4,19,29,.65)";
+  ctx.fillStyle = "rgba(5,19,29,.7)";
   ctx.beginPath();
-  ctx.moveTo(0,y+12);
-  ctx.lineTo(canvasWidth*.12,y-8);
-  ctx.lineTo(canvasWidth*.22,y+5);
-  ctx.lineTo(canvasWidth*.35,y-18);
-  ctx.lineTo(canvasWidth*.47,y+7);
-  ctx.lineTo(canvasWidth*.62,y-12);
-  ctx.lineTo(canvasWidth*.76,y+8);
-  ctx.lineTo(canvasWidth*.9,y-6);
-  ctx.lineTo(canvasWidth,y+10);
-  ctx.lineTo(canvasWidth,canvasHeight);
-  ctx.lineTo(0,canvasHeight);
+  ctx.moveTo(0, horizon + 15);
+  ctx.lineTo(canvasWidth * .2, horizon - 12);
+  ctx.lineTo(canvasWidth * .35, horizon + 8);
+  ctx.lineTo(canvasWidth * .55, horizon - 18);
+  ctx.lineTo(canvasWidth * .75, horizon + 5);
+  ctx.lineTo(canvasWidth, horizon - 8);
+  ctx.lineTo(canvasWidth, canvasHeight);
+  ctx.lineTo(0, canvasHeight);
   ctx.closePath();
   ctx.fill();
 
-  const towerX = canvasWidth * 0.82;
-  ctx.fillStyle = "rgba(5,17,26,.8)";
-  ctx.fillRect(towerX,y-65,13,65);
-  ctx.fillRect(towerX-5,y-70,23,7);
-  ctx.fillRect(towerX-3,y-78,19,9);
-  ctx.fillStyle = theme.glow;
-  ctx.globalAlpha = 0.7 + Math.sin(animationTime*2)*0.2;
-  ctx.beginPath();
-  ctx.arc(towerX+6,y-74,3,0,Math.PI*2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-}
-
-function drawSea(theme) {
-  const horizon = canvasHeight * 0.58;
   ctx.fillStyle = theme.sea;
-  ctx.globalAlpha = 0.52;
-  ctx.fillRect(0,horizon,canvasWidth,canvasHeight-horizon);
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = .7;
+  ctx.fillRect(0, horizon + 15, canvasWidth, canvasHeight - horizon);
 
-  for (let i=0;i<9;i++) {
-    const y = horizon+18+i*22;
-    const offset = Math.sin(animationTime*.8+i)*18;
+  for (let i = 0; i < 9; i++) {
+    const y = horizon + 25 + i * 22;
+    const offset = Math.sin(animationTime + i) * 18;
     ctx.beginPath();
-    ctx.moveTo(-20+offset,y);
-    ctx.bezierCurveTo(canvasWidth*.25+offset,y-8,canvasWidth*.55-offset,y+8,canvasWidth+20+offset,y);
+    ctx.moveTo(offset, y);
+    ctx.bezierCurveTo(canvasWidth * .3 + offset, y - 7,
+      canvasWidth * .6 - offset, y + 7, canvasWidth, y);
     ctx.strokeStyle = theme.glow;
-    ctx.globalAlpha = .07+i*.008;
+    ctx.globalAlpha = .15;
     ctx.lineWidth = 2;
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-}
 
-function drawAtmosphere(theme) {
-  for (let i=0;i<45;i++) {
-    const x = (i*137.5)%canvasWidth;
-    const y = (i*83.7)%(canvasHeight*.53);
-    const twinkle = .25+Math.sin(animationTime*1.5+i)*.2;
+  for (let i = 0; i < 35; i++) {
+    const x = (i * 137.5) % canvasWidth;
+    const y = (i * 83.7) % (canvasHeight * .48);
     ctx.fillStyle = theme.glow;
-    ctx.globalAlpha = Math.max(.04,twinkle);
+    ctx.globalAlpha = .25 + Math.sin(animationTime * 2 + i) * .15;
     ctx.beginPath();
-    ctx.arc(x,y,(i%3)+.7,0,Math.PI*2);
+    ctx.arc(x, y, 1.3, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  if (theme.weather === "sunset") {
-    const x=canvasWidth*.22, y=canvasHeight*.35;
-    const sun=ctx.createRadialGradient(x,y,5,x,y,95);
-    sun.addColorStop(0,"rgba(255,213,151,.75)");
-    sun.addColorStop(.35,"rgba(255,164,111,.2)");
-    sun.addColorStop(1,"rgba(255,164,111,0)");
-    ctx.fillStyle=sun;
-    ctx.fillRect(x-100,y-100,200,200);
-    ctx.fillStyle="#ffd6a0";
-    ctx.globalAlpha=.75;
-    ctx.beginPath();
-    ctx.arc(x,y,27,0,Math.PI*2);
-    ctx.fill();
-    ctx.globalAlpha=1;
-  }
+  const beaconX = canvasWidth * .82;
+  const beaconY = canvasHeight * .45;
 
-  if (theme.weather === "storm") {
-    ctx.strokeStyle="rgba(190,218,230,.25)";
-    ctx.lineWidth=1;
-    for(let i=0;i<65;i++){
-      const x=(i*71+animationTime*110)%canvasWidth;
-      const y=(i*53+animationTime*180)%canvasHeight;
-      ctx.beginPath();
-      ctx.moveTo(x,y);
-      ctx.lineTo(x-7,y+17);
-      ctx.stroke();
-    }
-    const flash=Math.max(0,Math.sin(animationTime*1.7)-.94);
-    if(flash>0){
-      ctx.fillStyle=`rgba(190,220,240,${flash*.25})`;
-      ctx.fillRect(0,0,canvasWidth,canvasHeight);
-    }
-  }
+  const glow = ctx.createRadialGradient(beaconX, beaconY, 2, beaconX, beaconY, 100);
+  glow.addColorStop(0, "rgba(255,231,180,.3)");
+  glow.addColorStop(1, "rgba(255,231,180,0)");
 
-  if (theme.weather === "fog") {
-    for(let i=0;i<5;i++){
-      const x=((animationTime*13+i*190)%(canvasWidth+260))-130;
-      const y=canvasHeight*(.25+i*.12);
-      const fog=ctx.createRadialGradient(x,y,5,x,y,canvasWidth*.28);
-      fog.addColorStop(0,"rgba(220,232,224,.12)");
-      fog.addColorStop(1,"rgba(220,232,224,0)");
-      ctx.fillStyle=fog;
-      ctx.fillRect(x-200,y-70,400,140);
-    }
-  }
+  ctx.fillStyle = glow;
+  ctx.fillRect(beaconX - 100, beaconY - 100, 200, 200);
 
-  if (theme.weather === "night") {
-    const x=canvasWidth*.78, y=canvasHeight*.27;
-    const halo=ctx.createRadialGradient(x,y,3,x,y,100);
-    halo.addColorStop(0,"rgba(249,227,168,.35)");
-    halo.addColorStop(1,"rgba(249,227,168,0)");
-    ctx.fillStyle=halo;
-    ctx.fillRect(x-100,y-100,200,200);
-    ctx.fillStyle="#f3e6c4";
-    ctx.beginPath();
-    ctx.arc(x,y,22,0,Math.PI*2);
-    ctx.fill();
-  }
-}
+  ctx.fillStyle = "#101d27";
+  ctx.fillRect(beaconX - 7, horizon - 70, 14, 70);
+  ctx.fillRect(beaconX - 13, horizon - 77, 26, 8);
 
-function drawBeaconGlow(theme) {
-  const x=canvasWidth*.82, y=canvasHeight*.45;
-  const pulse=.6+Math.sin(animationTime*1.8)*.12;
-  const glow=ctx.createRadialGradient(x,y,2,x,y,115);
-  glow.addColorStop(0,`rgba(255,231,180,${pulse*.28})`);
-  glow.addColorStop(1,"rgba(255,231,180,0)");
-  ctx.fillStyle=glow;
-  ctx.fillRect(x-115,y-115,230,230);
-
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.rotate(Math.sin(animationTime*.35)*.12);
-  const beam=ctx.createLinearGradient(0,0,-canvasWidth*.55,0);
-  beam.addColorStop(0,"rgba(255,235,185,.2)");
-  beam.addColorStop(1,"rgba(255,235,185,0)");
-  ctx.fillStyle=beam;
+  ctx.fillStyle = theme.glow;
   ctx.beginPath();
-  ctx.moveTo(0,0);
-  ctx.lineTo(-canvasWidth*.55,-38);
-  ctx.lineTo(-canvasWidth*.55,38);
-  ctx.closePath();
+  ctx.arc(beaconX, horizon - 78, 4 + Math.sin(animationTime * 3), 0, Math.PI * 2);
   ctx.fill();
-  ctx.restore();
 }
-
-/* FIVE-LEVEL TRACKER */
-
-function drawProgressTracker() {
-  const centerX=canvasWidth/2;
-  const trackerWidth=Math.min(canvasWidth-100,360);
-  const startX=centerX-trackerWidth/2;
-  const lineY=119;
-  const spacing=trackerWidth/4;
-
-  ctx.textAlign="center";
-  ctx.font="10px Arial";
-  ctx.fillStyle="#d0dce0";
-  ctx.fillText("EXPEDITION PROGRESS",centerX,105);
-
-  ctx.strokeStyle="rgba(220,190,135,0.3)";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.moveTo(startX,lineY);
-  ctx.lineTo(startX+trackerWidth,lineY);
-  ctx.stroke();
-
-  ctx.strokeStyle="#d8b878";
-  ctx.beginPath();
-  ctx.moveTo(startX,lineY);
-  ctx.lineTo(startX+levelIndex/4*trackerWidth,lineY);
-  ctx.stroke();
-
-  for(let i=0;i<5;i++){
-    const x=startX+spacing*i;
-    const completed=i<levelIndex;
-    const current=i===levelIndex;
-    ctx.beginPath();
-    ctx.arc(x,lineY,current?8:6,0,Math.PI*2);
-    ctx.fillStyle=completed?"#e8c98d":current?"#fff0c6":"#294b5c";
-    ctx.fill();
-    if(current){
-      ctx.strokeStyle="rgba(255,224,160,.8)";
-      ctx.lineWidth=2;
-      ctx.stroke();
-    }
-    ctx.fillStyle=current||completed?"#e8c98d":"#8ca7b1";
-    ctx.font=current?"bold 11px Arial":"10px Arial";
-    ctx.fillText(`${i+1}`,x,lineY+24);
-  }
-}
-
-/* HEADER */
 
 function drawHeader() {
-  ctx.textAlign="center";
-  ctx.fillStyle="#e8c98d";
-  ctx.font="bold 13px Georgia";
-  ctx.fillText("F R E S N E L   A B A C U S",canvasWidth/2,32);
+  const theme = levels[levelIndex];
 
-  ctx.fillStyle="#ffffff";
-  ctx.font=`bold ${canvasWidth<420?16:21}px Georgia`;
-  ctx.fillText(levels[levelIndex].name,canvasWidth/2,67);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe4a9";
+  ctx.font = "bold 13px Georgia";
+  ctx.fillText("F R E S N E L   A B A C U S", canvasWidth / 2, 30);
 
-  ctx.font="13px Arial";
-  ctx.fillStyle="#d0dce0";
-  ctx.fillText(`LEVEL ${levelIndex+1} OF 5`,canvasWidth/2,91);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `bold ${canvasWidth < 420 ? 15 : 20}px Georgia`;
+  ctx.fillText(theme.name, canvasWidth / 2, 60);
 
-  ctx.textAlign="left";
-  ctx.fillStyle="#e8c98d";
-  ctx.font="bold 13px Arial";
-  ctx.fillText(`SCORE ${score}`,18,35);
-  ctx.fillStyle="#c4d4d8";
-  ctx.font="10px Arial";
-  ctx.fillText(`BEST ${bestScore}`,18,53);
+  ctx.fillStyle = "#d0dce0";
+  ctx.font = "11px Arial";
+  ctx.fillText(`LEVEL ${levelIndex + 1} OF 5`, canvasWidth / 2, 81);
 
-  ctx.textAlign="right";
-  ctx.fillStyle=timeLeft<15?"#ff8a78":"#ffffff";
-  ctx.font="bold 13px Arial";
-  ctx.fillText(`TIME ${Math.ceil(timeLeft)}s`,canvasWidth-18,35);
-  ctx.fillStyle="#c4d4d8";
-  ctx.font="10px Arial";
-  ctx.fillText(`RECORD LEVEL ${highestLevelReached}/5`,canvasWidth-18,53);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffe4a9";
+  ctx.font = "bold 12px Arial";
+  ctx.fillText(`SCORE ${score}`, 14, 30);
+  ctx.fillStyle = "#c4d4d8";
+  ctx.font = "10px Arial";
+  ctx.fillText(`BEST ${bestScore}`, 14, 47);
 
-  drawProgressTracker();
+  /* LARGE, PROMINENT COUNTDOWN TIMER */
+  const timerWidth = canvasWidth < 420 ? 104 : 132;
+  const timerX = canvasWidth - timerWidth - 12;
+  const timerY = 12;
+  const urgent = timeLeft <= 15;
+  const timerColor = urgent ? "#ff6f61" : "#ffe4a9";
+
+  roundedRect(timerX, timerY, timerWidth, 48, 11,
+    urgent ? "rgba(91,22,28,.94)" : "rgba(5,27,42,.92)",
+    timerColor);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = timerColor;
+  ctx.font = "bold 10px Arial";
+  ctx.fillText("TIME REMAINING", timerX + timerWidth / 2, timerY + 15);
+
+  ctx.font = "bold 22px Arial";
+  ctx.fillText(`${Math.ceil(timeLeft)}s`, timerX + timerWidth / 2, timerY + 39);
+
+  /* TIMER BAR */
+  const totalTime = levels[levelIndex].time;
+  const ratio = Math.max(0, timeLeft / totalTime);
+  const barWidth = Math.min(canvasWidth - 40, 340);
+  const barX = (canvasWidth - barWidth) / 2;
+  const barY = 101;
+
+  roundedRect(barX, barY, barWidth, 8, 4, "rgba(0,0,0,.35)");
+  if (ratio > 0) {
+    roundedRect(barX, barY, barWidth * ratio, 8, 4,
+      urgent ? "#ff6f61" : "#55d6c2");
+  }
+
+  /* LEVEL PROGRESS */
+  const trackerWidth = Math.min(canvasWidth - 100, 280);
+  const startX = (canvasWidth - trackerWidth) / 2;
+  const lineY = 130;
+
+  ctx.strokeStyle = "rgba(220,190,135,.35)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(startX, lineY);
+  ctx.lineTo(startX + trackerWidth, lineY);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#e8c98d";
+  ctx.beginPath();
+  ctx.moveTo(startX, lineY);
+  ctx.lineTo(startX + (levelIndex / 4) * trackerWidth, lineY);
+  ctx.stroke();
+
+  for (let i = 0; i < 5; i++) {
+    const x = startX + (trackerWidth / 4) * i;
+    ctx.beginPath();
+    ctx.arc(x, lineY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = i <= levelIndex ? "#ffe4a9" : "#294b5c";
+    ctx.fill();
+  }
 }
 
-/* ABACUS BOARD */
-
 function drawAbacus() {
-  const boardWidth=Math.min(canvasWidth-36,620);
-  const left=(canvasWidth-boardWidth)/2;
-  const top=160;
-  const columnGap=boardWidth/4;
-  const columnWidth=Math.min(90,columnGap-12);
-  const boardHeight=Math.min(250,canvasHeight*.40);
+  const boardWidth = Math.min(canvasWidth - 30, 620);
+  const left = (canvasWidth - boardWidth) / 2;
+  const top = 165;
+  const gap = boardWidth / 4;
+  const boardHeight = Math.min(245, canvasHeight * .39);
+  const columnWidth = Math.min(90, gap - 10);
 
-  roundedRect(left,top,boardWidth,boardHeight,18,"rgba(4,17,26,.78)","rgba(224,190,126,.65)");
+  roundedRect(left, top, boardWidth, boardHeight, 18,
+    "rgba(4,17,26,.82)", "rgba(224,190,126,.75)");
 
-  ctx.fillStyle="#d8b878";
-  ctx.font="12px Arial";
-  ctx.textAlign="center";
-  ctx.fillText("TARGET",left+35,top-12);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe4a9";
+  ctx.font = "bold 11px Arial";
+  ctx.fillText("TARGET VALUE", canvasWidth / 2, top - 13);
 
-  for(let i=0;i<4;i++){
-    const centerX=left+columnGap*i+columnGap/2;
-    const selected=selectedColumn===i;
+  for (let i = 0; i < 4; i++) {
+    const centerX = left + gap * i + gap / 2;
+    const selected = selectedColumn === i;
 
-    if(selected){
-      roundedRect(centerX-columnWidth/2-5,top+12,columnWidth+10,boardHeight-24,12,
-        "rgba(226,187,112,.10)","rgba(226,187,112,.8)");
+    if (selected) {
+      roundedRect(centerX - columnWidth / 2 - 5, top + 10,
+        columnWidth + 10, boardHeight - 20, 12,
+        "rgba(226,187,112,.13)", "#ffe4a9");
     }
 
-    ctx.fillStyle="#b9cbd0";
-    ctx.fillRect(centerX-2,top+45,4,boardHeight-85);
+    ctx.fillStyle = "#b9cbd0";
+    ctx.fillRect(centerX - 2, top + 45, 4, boardHeight - 85);
 
-    ctx.fillStyle="#e8c98d";
-    ctx.font="bold 22px Georgia";
-    ctx.fillText(levels[levelIndex].target[i],centerX,top+37);
+    ctx.fillStyle = "#ffe4a9";
+    ctx.font = "bold 23px Georgia";
+    ctx.fillText(levels[levelIndex].target[i], centerX, top + 36);
 
-    for(let bead=0;bead<values[i];bead++){
-      const y=top+88+bead*13;
-      const beadGradient=ctx.createRadialGradient(centerX-5,y-4,2,centerX,y,14);
-      beadGradient.addColorStop(0,"#fff0c6");
-      beadGradient.addColorStop(.45,"#d8aa62");
-      beadGradient.addColorStop(1,"#87552d");
-      ctx.fillStyle=beadGradient;
+    for (let bead = 0; bead < values[i]; bead++) {
+      const y = top + 88 + bead * 13;
+      const beadGradient = ctx.createRadialGradient(centerX - 5, y - 4, 2, centerX, y, 14);
+      beadGradient.addColorStop(0, "#fff0c6");
+      beadGradient.addColorStop(.45, "#d8aa62");
+      beadGradient.addColorStop(1, "#87552d");
+
+      ctx.fillStyle = beadGradient;
       ctx.beginPath();
-      ctx.ellipse(centerX,y,13,8,0,0,Math.PI*2);
+      ctx.ellipse(centerX, y, 13, 8, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    ctx.fillStyle="#ffffff";
-    ctx.font="bold 20px Georgia";
-    ctx.fillText(values[i],centerX,top+boardHeight-35);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px Georgia";
+    ctx.fillText(values[i], centerX, top + boardHeight - 35);
 
-    const buttonY=top+boardHeight+18;
-    drawControl(centerX-23,buttonY,"−",selected);
-    drawControl(centerX+23,buttonY,"+",selected);
+    const buttonY = top + boardHeight + 18;
+    drawControl(centerX - 23, buttonY, "−", selected);
+    drawControl(centerX + 23, buttonY, "+", selected);
   }
 }
 
-function drawControl(x,y,label,active) {
-  roundedRect(x-17,y-17,34,34,9,active?"#d7b273":"#294b5c",
-    active?"#ffe0a0":"#64818b");
-  ctx.fillStyle=active?"#142b38":"#ffffff";
-  ctx.font="bold 23px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(label,x,y+8);
+function drawControl(x, y, label, active) {
+  roundedRect(x - 17, y - 17, 34, 34, 9,
+    active ? "#e6bd76" : "#294b5c",
+    active ? "#ffe0a0" : "#64818b");
+
+  ctx.fillStyle = active ? "#142b38" : "#ffffff";
+  ctx.font = "bold 23px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(label, x, y + 8);
 }
 
 function drawInstructions() {
-  const y=canvasHeight-65;
-  ctx.textAlign="center";
-  ctx.fillStyle="#e8c98d";
-  ctx.font="bold 13px Arial";
-  ctx.fillText("BALANCE ALL FOUR COLUMNS",canvasWidth/2,y);
-  ctx.fillStyle="#d0dce0";
-  ctx.font="12px Arial";
-  ctx.fillText("Select a column • Use + / − to adjust",canvasWidth/2,y+23);
+  const y = canvasHeight - 67;
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe4a9";
+  ctx.font = "bold 13px Arial";
+  ctx.fillText("YOUR MISSION: MATCH ALL FOUR TARGETS", canvasWidth / 2, y);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "12px Arial";
+  ctx.fillText("Select a column, then use + to increase or − to decrease its value.",
+    canvasWidth / 2, y + 22);
+
+  ctx.fillStyle = "#a9cbd7";
+  ctx.font = "11px Arial";
+  ctx.fillText("Match every number before the countdown reaches zero!",
+    canvasWidth / 2, y + 41);
+}
+
+/* CELEBRATION */
+
+function createParticles() {
+  particles = [];
+  const colors = ["#ffe7ae","#f2c879","#ffffff","#8ed8e5","#d9b878"];
+
+  for (let i = 0; i < 85; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 60 + Math.random() * 200;
+
+    particles.push({
+      x: canvasWidth / 2,
+      y: canvasHeight / 2,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 2 + Math.random() * 4,
+      life: 1,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+}
+
+function updateParticles(delta) {
+  particles = particles.filter(p => {
+    p.x += p.vx * delta;
+    p.y += p.vy * delta;
+    p.vy += 100 * delta;
+    p.life -= delta * .65;
+    return p.life > 0;
+  });
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 10;
+    ctx.fillRect(p.x, p.y, p.size, p.size * 1.7);
+  });
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+}
+
+function drawAchievementToast() {
+  if (!achievementToast || achievementToastTimer <= 0) return;
+
+  const width = Math.min(canvasWidth - 36, 310);
+  const x = (canvasWidth - width) / 2;
+  const y = canvasHeight - 125;
+
+  roundedRect(x, y, width, 55, 12, "rgba(9,35,49,.96)", "#e8c98d");
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe4a9";
+  ctx.font = "bold 12px Arial";
+  ctx.fillText("🏅 ACHIEVEMENT UNLOCKED", canvasWidth / 2, y + 22);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 13px Georgia";
+  ctx.fillText(achievementToast.title, canvasWidth / 2, y + 42);
 }
 
 /* OVERLAYS */
 
-function drawOverlay(title,subtitle,buttonText) {
-  ctx.fillStyle="rgba(2,10,17,.78)";
-  ctx.fillRect(0,0,canvasWidth,canvasHeight);
-  const width=Math.min(canvasWidth-36,430);
-  const height=190;
-  const x=(canvasWidth-width)/2;
-  const y=(canvasHeight-height)/2;
+function drawOverlay(title, subtitle, buttonText) {
+  ctx.fillStyle = "rgba(2,10,17,.8)";
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-  roundedRect(x,y,width,height,18,"#102e40","#d7b273");
-  ctx.textAlign="center";
-  ctx.fillStyle="#f0d39c";
-  ctx.font="bold 25px Georgia";
-  ctx.fillText(title,canvasWidth/2,y+52);
-  ctx.fillStyle="#d4e0df";
-  ctx.font="14px Arial";
-  ctx.fillText(subtitle,canvasWidth/2,y+88);
-  roundedRect(canvasWidth/2-105,y+112,210,43,10,"#d7b273");
-  ctx.fillStyle="#102b3a";
-  ctx.font="bold 14px Arial";
-  ctx.fillText(buttonText,canvasWidth/2,y+139);
+  const width = Math.min(canvasWidth - 36, 430);
+  const x = (canvasWidth - width) / 2;
+  const y = (canvasHeight - 190) / 2;
+
+  roundedRect(x, y, width, 190, 18, "#102e40", "#d7b273");
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe4a9";
+  ctx.font = "bold 25px Georgia";
+  ctx.fillText(title, canvasWidth / 2, y + 52);
+
+  ctx.fillStyle = "#d4e0df";
+  ctx.font = "14px Arial";
+  ctx.fillText(subtitle, canvasWidth / 2, y + 88);
+
+  roundedRect(canvasWidth / 2 - 105, y + 112, 210, 43, 10, "#d7b273");
+
+  ctx.fillStyle = "#102b3a";
+  ctx.font = "bold 14px Arial";
+  ctx.fillText(buttonText, canvasWidth / 2, y + 139);
 }
 
-function drawPauseOverlay() {
-  ctx.fillStyle="rgba(2,10,17,.82)";
-  ctx.fillRect(0,0,canvasWidth,canvasHeight);
-  const width=Math.min(canvasWidth-36,420);
-  const height=205;
-  const x=(canvasWidth-width)/2;
-  const y=(canvasHeight-height)/2;
+function drawEndScreen(title, subtitle, primary, secondary) {
+  ctx.fillStyle = "rgba(2,10,17,.86)";
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-  roundedRect(x,y,width,height,20,"#102e40","#e1c184");
-  ctx.textAlign="center";
-  ctx.fillStyle="#f2d9a5";
-  ctx.font="bold 29px Georgia";
-  ctx.fillText("EXPEDITION PAUSED",canvasWidth/2,y+58);
-  ctx.fillStyle="#c0d0d4";
-  ctx.font="14px Arial";
-  ctx.fillText("Take a moment, Keeper.",canvasWidth/2,y+94);
-  roundedRect(canvasWidth/2-105,y+118,210,45,10,"#d7b273","#f2d9a5");
-  ctx.fillStyle="#102b3a";
-  ctx.font="bold 14px Arial";
-  ctx.fillText("▶  RESUME GAME",canvasWidth/2,y+146);
-  ctx.fillStyle="#8faab4";
-  ctx.font="11px Arial";
-  ctx.fillText("Press P or tap Resume to continue",canvasWidth/2,y+185);
-}
+  const width = Math.min(canvasWidth - 36, 430);
+  const x = (canvasWidth - width) / 2;
+  const y = (canvasHeight - 225) / 2;
 
-/* END SCREENS */
+  roundedRect(x, y, width, 225, 20, "#102e40", "#e1c184");
 
-function getEndButtons() {
-  const width=Math.min(canvasWidth-36,440);
-  const height=230;
-  const x=(canvasWidth-width)/2;
-  const y=(canvasHeight-height)/2;
-  const gap=12;
-  const buttonWidth=Math.min(175,(width-48)/2);
-  const totalWidth=buttonWidth*2+gap;
-  const startX=canvasWidth/2-totalWidth/2;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe4a9";
+  ctx.font = `bold ${canvasWidth < 420 ? 21 : 26}px Georgia`;
+  ctx.fillText(title, canvasWidth / 2, y + 53);
 
-  return {
-    panel:{x,y,width,height},
-    primary:{x:startX,y:y+145,width:buttonWidth,height:46},
-    secondary:{x:startX+buttonWidth+gap,y:y+145,width:buttonWidth,height:46}
-  };
-}
+  ctx.fillStyle = "#d4e0df";
+  ctx.font = "13px Arial";
+  ctx.fillText(subtitle, canvasWidth / 2, y + 88);
 
-function drawEndScreen(title,subtitle,primaryText,secondaryText) {
-  ctx.fillStyle="rgba(2,10,17,.84)";
-  ctx.fillRect(0,0,canvasWidth,canvasHeight);
-  const buttons=getEndButtons();
-  const panel=buttons.panel;
-
-  roundedRect(panel.x,panel.y,panel.width,panel.height,20,"#102e40","#e1c184");
-  ctx.textAlign="center";
-  ctx.fillStyle="#f2d9a5";
-  ctx.font=`bold ${canvasWidth<420?22:27}px Georgia`;
-  ctx.fillText(title,canvasWidth/2,panel.y+55);
-  ctx.fillStyle="#d4e0df";
-  ctx.font="13px Arial";
-  ctx.fillText(subtitle,canvasWidth/2,panel.y+91);
-
-  if(gameState==="complete"){
-    ctx.fillStyle="#e8c98d";
-    ctx.font="bold 11px Arial";
-    ctx.fillText(`MEDALS UNLOCKED: ${unlockedAchievements.length}/3`,canvasWidth/2,panel.y+119);
+  if (gameState === "complete") {
+    ctx.fillStyle = "#e8c98d";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(`MEDALS UNLOCKED: ${unlockedAchievements.length}/3`,
+      canvasWidth / 2, y + 117);
   }
 
-  drawEndButton(buttons.primary,primaryText,true);
-  drawEndButton(buttons.secondary,secondaryText,false);
-  ctx.fillStyle="#8faab4";
-  ctx.font="11px Arial";
-  ctx.fillText("Press ENTER to continue  •  ESC for menu",canvasWidth/2,panel.y+214);
-}
+  const buttonWidth = Math.min(165, (width - 45) / 2);
+  const gap = 12;
+  const startX = canvasWidth / 2 - buttonWidth - gap / 2;
 
-function drawEndButton(rect,label,primary) {
-  roundedRect(rect.x,rect.y,rect.width,rect.height,9,
-    primary?"#d7b273":"#294b5c",primary?"#ffe0a0":"#7896a1");
-  ctx.fillStyle=primary?"#102b3a":"#f2d9a5";
-  ctx.font="bold 11px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(label,rect.x+rect.width/2,rect.y+28);
+  roundedRect(startX, y + 140, buttonWidth, 43, 9, "#d7b273");
+  roundedRect(startX + buttonWidth + gap, y + 140, buttonWidth, 43, 9, "#294b5c");
+
+  ctx.fillStyle = "#102b3a";
+  ctx.font = "bold 11px Arial";
+  ctx.fillText(primary, startX + buttonWidth / 2, y + 166);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(secondary, startX + buttonWidth + gap + buttonWidth / 2, y + 166);
+
+  ctx.fillStyle = "#8faab4";
+  ctx.font = "11px Arial";
+  ctx.fillText("ENTER to continue  •  ESC for menu", canvasWidth / 2, y + 210);
 }
 
 /* MAIN DRAW */
 
 function draw() {
   drawBackground();
-  if(gameState==="intro") return;
+
+  if (gameState === "intro") return;
 
   drawHeader();
   drawAbacus();
   drawInstructions();
 
-  if(gameState==="paused") drawPauseOverlay();
+  if (gameState === "paused") {
+    ctx.fillStyle = "rgba(2,10,17,.82)";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-  if(gameState==="levelComplete"){
-    drawOverlay("BEACON ALIGNED!",`Excellent work. Your score: ${score}`,
-      levelIndex===4?"FINISH EXPEDITION":"NEXT LEVEL");
-    drawCelebrationParticles();
+    roundedRect(canvasWidth / 2 - 165, canvasHeight / 2 - 85,
+      330, 170, 18, "#102e40", "#e1c184");
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe4a9";
+    ctx.font = "bold 26px Georgia";
+    ctx.fillText("EXPEDITION PAUSED", canvasWidth / 2, canvasHeight / 2 - 20);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "14px Arial";
+    ctx.fillText("Tap RESUME to continue", canvasWidth / 2, canvasHeight / 2 + 25);
   }
 
-  if(gameState==="failed"){
-    drawEndScreen("THE LIGHT HAS FADED",
-      `You reached Level ${levelIndex+1}. Score: ${score}`,
-      "RETRY LEVEL","MAIN MENU");
+  if (gameState === "levelComplete") {
+    drawOverlay("BEACON ALIGNED!",
+      `Excellent work! Score: ${score}`,
+      levelIndex === 4 ? "FINISH EXPEDITION" : "NEXT LEVEL");
+    drawParticles();
   }
 
-  if(gameState==="complete"){
+  if (gameState === "failed") {
+    drawEndScreen("TIME HAS RUN OUT",
+      `You reached Level ${levelIndex + 1}. Score: ${score}`,
+      "RETRY LEVEL", "MAIN MENU");
+  }
+
+  if (gameState === "complete") {
     drawEndScreen("THE COAST IS SAFE!",
       `Final score: ${score}  •  Best: ${bestScore}`,
-      "PLAY AGAIN","MAIN MENU");
+      "PLAY AGAIN", "MAIN MENU");
   }
 
   drawAchievementToast();
 }
 
-/* COLUMN SELECTION */
-
-function selectNext(direction) {
-  selectedColumn=(selectedColumn+direction+4)%4;
-  draw();
-}
+/* CANVAS TOUCH / MOUSE */
 
 function getCanvasPosition(event) {
-  const rect=canvas.getBoundingClientRect();
-  return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+  const rect = canvas.getBoundingClientRect();
+  return {x:event.clientX - rect.left, y:event.clientY - rect.top};
 }
 
-function pointInside(point,rect) {
-  return point.x>=rect.x && point.x<=rect.x+rect.width &&
-    point.y>=rect.y && point.y<=rect.y+rect.height;
-}
-
-/* CANVAS INTERACTION */
-
-canvas.addEventListener("pointerdown",event=>{
+canvas.addEventListener("pointerdown", event => {
   event.preventDefault();
-  const point=getCanvasPosition(event);
 
-  if(gameState==="paused"){resumeGame();return;}
-  if(gameState==="levelComplete"){nextLevel();return;}
+  const point = getCanvasPosition(event);
 
-  if(gameState==="failed"||gameState==="complete"){
-    const buttons=getEndButtons();
-    if(pointInside(point,buttons.primary)){
-      handleEndAction(gameState==="failed"?"retry":"replay");
-    }else if(pointInside(point,buttons.secondary)){
-      handleEndAction("menu");
+  if (gameState === "paused") {
+    resumeGame();
+    return;
+  }
+
+  if (gameState === "levelComplete") {
+    nextLevel();
+    return;
+  }
+
+  if (gameState === "failed") {
+    const width = Math.min(canvasWidth - 36, 430);
+    const x = (canvasWidth - width) / 2;
+    const y = (canvasHeight - 225) / 2;
+
+    if (point.y >= y + 140 && point.y <= y + 183) {
+      if (point.x < canvasWidth / 2) retryLevel();
+      else returnToIntro();
     }
     return;
   }
 
-  if(gameState!=="playing") return;
+  if (gameState === "complete") {
+    const width = Math.min(canvasWidth - 36, 430);
+    const x = (canvasWidth - width) / 2;
+    const y = (canvasHeight - 225) / 2;
 
-  const boardWidth=Math.min(canvasWidth-36,620);
-  const left=(canvasWidth-boardWidth)/2;
-  const gap=boardWidth/4;
-  const top=160;
-  const boardHeight=Math.min(250,canvasHeight*.40);
-  const buttonY=top+boardHeight+18;
+    if (point.y >= y + 140 && point.y <= y + 183) {
+      if (point.x < canvasWidth / 2) replayExpedition();
+      else returnToIntro();
+    }
+    return;
+  }
 
-  if(point.y>=buttonY-25&&point.y<=buttonY+25){
-    for(let i=0;i<4;i++){
-      const center=left+gap*i+gap/2;
-      if(Math.abs(point.x-(center-23))<19){
-        selectedColumn=i;adjustColumn(-1);return;
+  if (gameState !== "playing") return;
+
+  const boardWidth = Math.min(canvasWidth - 30, 620);
+  const left = (canvasWidth - boardWidth) / 2;
+  const gap = boardWidth / 4;
+  const top = 165;
+  const boardHeight = Math.min(245, canvasHeight * .39);
+  const buttonY = top + boardHeight + 18;
+
+  if (point.y >= buttonY - 25 && point.y <= buttonY + 25) {
+    for (let i = 0; i < 4; i++) {
+      const center = left + gap * i + gap / 2;
+
+      if (Math.abs(point.x - (center - 23)) < 19) {
+        selectedColumn = i;
+        adjustColumn(-1);
+        return;
       }
-      if(Math.abs(point.x-(center+23))<19){
-        selectedColumn=i;adjustColumn(1);return;
+
+      if (Math.abs(point.x - (center + 23)) < 19) {
+        selectedColumn = i;
+        adjustColumn(1);
+        return;
       }
     }
   }
 
-  if(point.y>=top&&point.y<=top+boardHeight){
-    const column=Math.floor((point.x-left)/gap);
-    if(column>=0&&column<4){selectedColumn=column;draw();}
+  if (point.y >= top && point.y <= top + boardHeight) {
+    const column = Math.floor((point.x - left) / gap);
+    if (column >= 0 && column < 4) {
+      selectedColumn = column;
+      draw();
+    }
   }
 });
 
-/* KEYBOARD CONTROLS */
+/* KEYBOARD */
 
-window.addEventListener("keydown",event=>{
-  if(event.key.toLowerCase()==="m"){
-    soundEnabled=!soundEnabled;
+window.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+
+  if (key === "m") {
+    soundEnabled = !soundEnabled;
     updateSoundButton();
-    playTone(650,.08);
+    playTone(650, .08);
     return;
   }
 
-  if(event.key.toLowerCase()==="p"){
+  if (key === "p") {
     event.preventDefault();
     togglePause();
     return;
   }
 
-  if(gameState==="levelComplete"&&event.key==="Enter"){nextLevel();return;}
-
-  if(gameState==="failed"){
-    if(event.key==="Enter"||event.key.toLowerCase()==="r") retryLevel();
-    else if(event.key==="Escape") returnToIntro();
+  if (gameState === "levelComplete" && event.key === "Enter") {
+    nextLevel();
     return;
   }
 
-  if(gameState==="complete"){
-    if(event.key==="Enter"||event.key.toLowerCase()==="r") replayExpedition();
-    else if(event.key==="Escape") returnToIntro();
+  if (gameState === "failed") {
+    if (event.key === "Enter" || key === "r") retryLevel();
+    else if (event.key === "Escape") returnToIntro();
     return;
   }
 
-  if(gameState!=="playing") return;
+  if (gameState === "complete") {
+    if (event.key === "Enter" || key === "r") replayExpedition();
+    else if (event.key === "Escape") returnToIntro();
+    return;
+  }
 
-  if(event.key==="ArrowRight"){event.preventDefault();selectNext(1);}
-  else if(event.key==="ArrowLeft"){event.preventDefault();selectNext(-1);}
-  else if(event.key==="ArrowUp"){event.preventDefault();adjustColumn(1);}
-  else if(event.key==="ArrowDown"){event.preventDefault();adjustColumn(-1);}
+  if (gameState !== "playing") return;
+
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    selectNext(1);
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    selectNext(-1);
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    adjustColumn(1);
+  } else if (event.key === "ArrowDown") {
+    event.preventDefault();
+    adjustColumn(-1);
+  }
 });
-
-/* SOUND BUTTON */
-
-function updateSoundButton() {
-  const button=document.getElementById("soundButton");
-  if(button) button.textContent=soundEnabled?"SOUND ON":"SOUND OFF";
-}
 
 /* MOBILE CONTROLS */
 
-document.getElementById("mobileLeft").addEventListener("click",()=>{
-  if(gameState==="playing") selectNext(-1);
-});
+document.getElementById("mobileLeft").addEventListener("click", () => selectNext(-1));
+document.getElementById("mobileRight").addEventListener("click", () => selectNext(1));
+document.getElementById("mobileUp").addEventListener("click", () => adjustColumn(1));
+document.getElementById("mobileDown").addEventListener("click", () => adjustColumn(-1));
 
-document.getElementById("mobileRight").addEventListener("click",()=>{
-  if(gameState==="playing") selectNext(1);
-});
+/* BUTTONS */
 
-document.getElementById("mobileUp").addEventListener("click",()=>adjustColumn(1));
-document.getElementById("mobileDown").addEventListener("click",()=>adjustColumn(-1));
-
-document.getElementById("soundButton").addEventListener("click",()=>{
-  soundEnabled=!soundEnabled;
-  updateSoundButton();
-  playTone(650,.08);
-});
-
-/* BUTTON CONNECTIONS */
-
-howToPlayButton.addEventListener("click",showTutorial);
-tutorialBackButton.addEventListener("click",hideTutorial);
-startButton.addEventListener("click",startGame);
+howToPlayButton.addEventListener("click", showTutorial);
+tutorialBackButton.addEventListener("click", hideTutorial);
+startButton.addEventListener("click", startGame);
 
 /* INITIAL SETUP */
 
