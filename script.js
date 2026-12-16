@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 5: ENHANCED CONTROLS */
+/* FRESNEL ABACUS — COMMIT 8: EXPEDITION PROGRESS TRACKER */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -38,6 +38,7 @@ function resizeCanvas() {
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
   canvasWidth = width;
   canvasHeight = height;
   draw();
@@ -59,9 +60,11 @@ function playTone(frequency = 520, duration = 0.09) {
 
     oscillator.type = "sine";
     oscillator.frequency.value = frequency;
+
     gain.gain.setValueAtTime(0.07, audioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(
-      0.001, audioContext.currentTime + duration
+      0.001,
+      audioContext.currentTime + duration
     );
 
     oscillator.connect(gain);
@@ -74,12 +77,16 @@ function playTone(frequency = 520, duration = 0.09) {
 function startGame() {
   levelIndex = 0;
   score = 0;
+
   introScreen.classList.add("hidden");
   gameArea.classList.remove("hidden");
+
   beginLevel();
   resizeCanvas();
+
   lastTime = performance.now();
   requestAnimationFrame(gameLoop);
+
   playTone(660, 0.2);
 }
 
@@ -94,6 +101,7 @@ function beginLevel() {
 function gameLoop(timestamp) {
   if (gameState === "playing") {
     const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
+
     timeLeft -= delta;
     animationTime += delta;
 
@@ -102,29 +110,36 @@ function gameLoop(timestamp) {
       gameState = "failed";
       playTone(160, 0.5);
     }
-
-    draw();
   } else {
     animationTime += 0.016;
-    draw();
   }
 
+  draw();
   lastTime = timestamp;
 
-  if (gameState !== "intro") requestAnimationFrame(gameLoop);
+  if (gameState !== "intro") {
+    requestAnimationFrame(gameLoop);
+  }
 }
 
 function adjustColumn(amount) {
   if (gameState !== "playing") return;
 
-  const next = Math.max(0, Math.min(12, values[selectedColumn] + amount));
+  const next = Math.max(
+    0,
+    Math.min(12, values[selectedColumn] + amount)
+  );
+
   if (next === values[selectedColumn]) return;
 
   values[selectedColumn] = next;
   score += 2;
+
   playTone(amount > 0 ? 560 : 420, 0.06);
 
-  if (values.every((v, i) => v === levels[levelIndex].target[i])) {
+  if (values.every((value, index) =>
+    value === levels[levelIndex].target[index]
+  )) {
     score += Math.ceil(timeLeft) * 5;
     gameState = "levelComplete";
     playTone(780, 0.25);
@@ -154,10 +169,12 @@ function returnToIntro() {
 function roundedRect(x, y, w, h, r, fill, stroke) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
+
   if (fill) {
     ctx.fillStyle = fill;
     ctx.fill();
   }
+
   if (stroke) {
     ctx.strokeStyle = stroke;
     ctx.lineWidth = 1;
@@ -167,9 +184,11 @@ function roundedRect(x, y, w, h, r, fill, stroke) {
 
 function drawBackground() {
   const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+
   gradient.addColorStop(0, "#102f43");
   gradient.addColorStop(0.65, "#092435");
   gradient.addColorStop(1, "#061722");
+
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
@@ -177,10 +196,73 @@ function drawBackground() {
     const x = (i * 137) % canvasWidth;
     const y = (i * 83) % canvasHeight;
     const alpha = 0.2 + Math.sin(animationTime * 1.5 + i) * 0.12;
+
     ctx.fillStyle = `rgba(230,218,177,${Math.max(0.04, alpha)})`;
     ctx.beginPath();
     ctx.arc(x, y, (i % 3) + 0.7, 0, Math.PI * 2);
     ctx.fill();
+  }
+}
+
+/* NEW: FIVE-LEVEL EXPEDITION TRACKER */
+
+function drawProgressTracker() {
+  const centerX = canvasWidth / 2;
+  const trackerWidth = Math.min(canvasWidth - 100, 360);
+  const startX = centerX - trackerWidth / 2;
+  const lineY = 119;
+  const spacing = trackerWidth / 4;
+
+  ctx.textAlign = "center";
+  ctx.font = "10px Arial";
+  ctx.fillStyle = "#a9c4cf";
+  ctx.fillText("EXPEDITION PROGRESS", centerX, 105);
+
+  ctx.strokeStyle = "rgba(220,190,135,0.3)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(startX, lineY);
+  ctx.lineTo(startX + trackerWidth, lineY);
+  ctx.stroke();
+
+  const completedWidth = levelIndex / 4 * trackerWidth;
+
+  ctx.strokeStyle = "#d8b878";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(startX, lineY);
+  ctx.lineTo(startX + completedWidth, lineY);
+  ctx.stroke();
+
+  for (let i = 0; i < 5; i++) {
+    const x = startX + spacing * i;
+    const completed = i < levelIndex;
+    const current = i === levelIndex;
+
+    ctx.beginPath();
+    ctx.arc(x, lineY, current ? 8 : 6, 0, Math.PI * 2);
+
+    if (completed) {
+      ctx.fillStyle = "#e8c98d";
+    } else if (current) {
+      ctx.fillStyle = "#fff0c6";
+    } else {
+      ctx.fillStyle = "#294b5c";
+    }
+
+    ctx.fill();
+
+    if (current) {
+      ctx.strokeStyle = "rgba(255,224,160,0.8)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = current ? "#ffe0a0" :
+      completed ? "#e8c98d" : "#8ca7b1";
+
+    ctx.font = current ? "bold 11px Arial" : "10px Arial";
+    ctx.fillText(`${i + 1}`, x, lineY + 24);
   }
 }
 
@@ -206,18 +288,23 @@ function drawHeader() {
   ctx.textAlign = "right";
   ctx.fillStyle = timeLeft < 15 ? "#ff8a78" : "#ffffff";
   ctx.fillText(`TIME ${Math.ceil(timeLeft)}s`, canvasWidth - 22, 35);
+
+  drawProgressTracker();
 }
 
 function drawAbacus() {
   const boardWidth = Math.min(canvasWidth - 36, 620);
   const left = (canvasWidth - boardWidth) / 2;
-  const top = 145;
+  const top = 160;
   const columnGap = boardWidth / 4;
   const columnWidth = Math.min(90, columnGap - 12);
-  const boardHeight = Math.min(270, canvasHeight * 0.43);
+  const boardHeight = Math.min(250, canvasHeight * 0.40);
 
-  roundedRect(left, top, boardWidth, boardHeight, 18,
-    "rgba(4,17,26,0.72)", "rgba(224,190,126,0.48)");
+  roundedRect(
+    left, top, boardWidth, boardHeight, 18,
+    "rgba(4,17,26,0.72)",
+    "rgba(224,190,126,0.48)"
+  );
 
   ctx.fillStyle = "#d8b878";
   ctx.font = "12px Arial";
@@ -229,9 +316,15 @@ function drawAbacus() {
     const selected = selectedColumn === i;
 
     if (selected) {
-      roundedRect(centerX - columnWidth / 2 - 5, top + 12,
-        columnWidth + 10, boardHeight - 24, 12,
-        "rgba(226,187,112,0.10)", "rgba(226,187,112,0.8)");
+      roundedRect(
+        centerX - columnWidth / 2 - 5,
+        top + 12,
+        columnWidth + 10,
+        boardHeight - 24,
+        12,
+        "rgba(226,187,112,0.10)",
+        "rgba(226,187,112,0.8)"
+      );
     }
 
     ctx.fillStyle = "#b9cbd0";
@@ -242,10 +335,13 @@ function drawAbacus() {
     ctx.fillText(levels[levelIndex].target[i], centerX, top + 37);
 
     for (let bead = 0; bead < values[i]; bead++) {
-      const y = top + 88 + bead * 15;
+      const y = top + 88 + bead * 13;
+
       const beadGradient = ctx.createRadialGradient(
-        centerX - 5, y - 4, 2, centerX, y, 14
+        centerX - 5, y - 4, 2,
+        centerX, y, 14
       );
+
       beadGradient.addColorStop(0, "#fff0c6");
       beadGradient.addColorStop(0.45, "#d8aa62");
       beadGradient.addColorStop(1, "#87552d");
@@ -258,7 +354,7 @@ function drawAbacus() {
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 20px Georgia";
-    ctx.fillText(values[i], centerX, top + boardHeight - 43);
+    ctx.fillText(values[i], centerX, top + boardHeight - 35);
 
     const buttonY = top + boardHeight + 18;
     drawControl(centerX - 23, buttonY, "−", selected);
@@ -267,9 +363,11 @@ function drawAbacus() {
 }
 
 function drawControl(x, y, label, active) {
-  roundedRect(x - 17, y - 17, 34, 34, 9,
+  roundedRect(
+    x - 17, y - 17, 34, 34, 9,
     active ? "#d7b273" : "#294b5c",
-    active ? "#ffe0a0" : "#64818b");
+    active ? "#ffe0a0" : "#64818b"
+  );
 
   ctx.fillStyle = active ? "#142b38" : "#ffffff";
   ctx.font = "bold 23px Arial";
@@ -278,7 +376,8 @@ function drawControl(x, y, label, active) {
 }
 
 function drawInstructions() {
-  const y = canvasHeight - 75;
+  const y = canvasHeight - 65;
+
   ctx.textAlign = "center";
   ctx.fillStyle = "#e8c98d";
   ctx.font = "bold 13px Arial";
@@ -286,7 +385,11 @@ function drawInstructions() {
 
   ctx.fillStyle = "#b3c8ce";
   ctx.font = "12px Arial";
-  ctx.fillText("Select a column • Use + / − to adjust", canvasWidth / 2, y + 23);
+  ctx.fillText(
+    "Select a column • Use + / − to adjust",
+    canvasWidth / 2,
+    y + 23
+  );
 }
 
 function drawOverlay(title, subtitle, buttonText) {
@@ -309,7 +412,15 @@ function drawOverlay(title, subtitle, buttonText) {
   ctx.font = "14px Arial";
   ctx.fillText(subtitle, canvasWidth / 2, y + 88);
 
-  roundedRect(canvasWidth / 2 - 105, y + 112, 210, 43, 10, "#d7b273");
+  roundedRect(
+    canvasWidth / 2 - 105,
+    y + 112,
+    210,
+    43,
+    10,
+    "#d7b273"
+  );
+
   ctx.fillStyle = "#102b3a";
   ctx.font = "bold 14px Arial";
   ctx.fillText(buttonText, canvasWidth / 2, y + 139);
@@ -317,6 +428,7 @@ function drawOverlay(title, subtitle, buttonText) {
 
 function draw() {
   drawBackground();
+
   if (gameState === "intro") return;
 
   drawHeader();
@@ -324,21 +436,27 @@ function draw() {
   drawInstructions();
 
   if (gameState === "levelComplete") {
-    drawOverlay("BEACON ALIGNED!",
+    drawOverlay(
+      "BEACON ALIGNED!",
       `Excellent work. Your score: ${score}`,
-      levelIndex === 4 ? "FINISH EXPEDITION" : "NEXT LEVEL");
+      levelIndex === 4 ? "FINISH EXPEDITION" : "NEXT LEVEL"
+    );
   }
 
   if (gameState === "failed") {
-    drawOverlay("THE LIGHT HAS FADED",
+    drawOverlay(
+      "THE LIGHT HAS FADED",
       "Time ran out. Try the expedition again.",
-      "TRY AGAIN");
+      "TRY AGAIN"
+    );
   }
 
   if (gameState === "complete") {
-    drawOverlay("THE COAST IS SAFE!",
+    drawOverlay(
+      "THE COAST IS SAFE!",
       `All five levels complete. Score: ${score}`,
-      "PLAY AGAIN");
+      "PLAY AGAIN"
+    );
   }
 }
 
@@ -349,11 +467,16 @@ function selectNext(direction) {
 
 function getCanvasPosition(event) {
   const rect = canvas.getBoundingClientRect();
-  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+
+  return {
+    x: event.clientX - rect.left,
+    y: event.clientY - rect.top
+  };
 }
 
 canvas.addEventListener("pointerdown", event => {
   event.preventDefault();
+
   const point = getCanvasPosition(event);
 
   if (gameState === "levelComplete") {
@@ -371,8 +494,8 @@ canvas.addEventListener("pointerdown", event => {
   const boardWidth = Math.min(canvasWidth - 36, 620);
   const left = (canvasWidth - boardWidth) / 2;
   const gap = boardWidth / 4;
-  const top = 145;
-  const boardHeight = Math.min(270, canvasHeight * 0.43);
+  const top = 160;
+  const boardHeight = Math.min(250, canvasHeight * 0.40);
   const buttonY = top + boardHeight + 18;
 
   if (point.y >= buttonY - 25 && point.y <= buttonY + 25) {
@@ -395,6 +518,7 @@ canvas.addEventListener("pointerdown", event => {
 
   if (point.y >= top && point.y <= top + boardHeight) {
     const column = Math.floor((point.x - left) / gap);
+
     if (column >= 0 && column < 4) {
       selectedColumn = column;
       draw();
@@ -415,8 +539,10 @@ window.addEventListener("keydown", event => {
     return;
   }
 
-  if ((gameState === "failed" || gameState === "complete") &&
-      event.key === "Enter") {
+  if (
+    (gameState === "failed" || gameState === "complete") &&
+    event.key === "Enter"
+  ) {
     returnToIntro();
     return;
   }
@@ -440,7 +566,10 @@ window.addEventListener("keydown", event => {
 
 function updateSoundButton() {
   const button = document.getElementById("soundButton");
-  if (button) button.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+
+  if (button) {
+    button.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+  }
 }
 
 document.getElementById("mobileLeft").addEventListener("click", () => {
