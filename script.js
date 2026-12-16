@@ -1,12 +1,15 @@
 
-/* FRESNEL ABACUS — COMMIT 8: EXPEDITION PROGRESS TRACKER */
+/* FRESNEL ABACUS — COMMIT 12: INTERACTIVE TUTORIAL SYSTEM */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const introScreen = document.getElementById("introScreen");
+const tutorialScreen = document.getElementById("tutorialScreen");
 const gameArea = document.getElementById("gameArea");
 const startButton = document.getElementById("startButton");
+const howToPlayButton = document.getElementById("howToPlayButton");
+const tutorialBackButton = document.getElementById("tutorialBackButton");
 
 const levels = [
   { name: "THE FIRST BEACON", target: [2, 4, 3, 5], time: 90 },
@@ -74,12 +77,29 @@ function playTone(frequency = 520, duration = 0.09) {
   } catch (error) {}
 }
 
-function startGame() {
-  levelIndex = 0;
-  score = 0;
+/* TUTORIAL NAVIGATION */
+
+function showTutorial() {
+  if (gameState !== "intro") return;
 
   introScreen.classList.add("hidden");
+  tutorialScreen.classList.remove("hidden");
+  playTone(580, 0.1);
+}
+
+function hideTutorial() {
+  tutorialScreen.classList.add("hidden");
+  introScreen.classList.remove("hidden");
+  playTone(480, 0.1);
+}
+
+function startGame() {
+  tutorialScreen.classList.add("hidden");
+  introScreen.classList.add("hidden");
   gameArea.classList.remove("hidden");
+
+  levelIndex = 0;
+  score = 0;
 
   beginLevel();
   resizeCanvas();
@@ -162,8 +182,10 @@ function nextLevel() {
 function returnToIntro() {
   gameState = "intro";
   gameArea.classList.add("hidden");
+  tutorialScreen.classList.add("hidden");
   introScreen.classList.remove("hidden");
   levelIndex = 0;
+  score = 0;
 }
 
 function roundedRect(x, y, w, h, r, fill, stroke) {
@@ -204,7 +226,7 @@ function drawBackground() {
   }
 }
 
-/* NEW: FIVE-LEVEL EXPEDITION TRACKER */
+/* FIVE-LEVEL EXPEDITION TRACKER */
 
 function drawProgressTracker() {
   const centerX = canvasWidth / 2;
@@ -594,6 +616,8 @@ document.getElementById("soundButton").addEventListener("click", () => {
   playTone(650, 0.08);
 });
 
+howToPlayButton.addEventListener("click", showTutorial);
+tutorialBackButton.addEventListener("click", hideTutorial);
 startButton.addEventListener("click", startGame);
 
 resizeCanvas();
