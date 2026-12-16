@@ -1,175 +1,209 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+/* FRESNEL ABACUS — COMMIT 4: PREMIUM GAME INTERFACE */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
   --navy: #071c2b;
-  --ocean: #10394b;
-  --blue: #28748a;
-  --gold: #e2bd76;
-  --cream: #f2e8d1;
-  --muted: #a8bdc2;
-  --panel: rgba(15, 43, 54, .94);
-  --border: rgba(226, 189, 118, .35);
+  --deep: #06131e;
+  --ocean: #10364b;
+  --gold: #d9b878;
+  --light-gold: #f2d9a5;
+  --white: #f3f0e8;
+  --muted: #a8bdc6;
 }
 
 * {
-  box-sizing: border-box;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--deep);
 }
 
 body {
   min-height: 100vh;
   overflow-x: hidden;
-  color: var(--cream);
-  background: var(--navy);
+  color: var(--white);
   font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, #17445a 0%, transparent 55%),
+    linear-gradient(150deg, #0b2638, #04121d 75%);
 }
 
 button {
   font: inherit;
-  cursor: pointer;
 }
 
 .ocean-background {
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 15%, rgba(48, 119, 137, .32), transparent 55%),
-    linear-gradient(180deg, #102e40, #071c2b 75%);
+    radial-gradient(circle at 15% 20%, rgba(225, 189, 125, 0.07), transparent 20%),
+    radial-gradient(circle at 85% 75%, rgba(61, 141, 164, 0.09), transparent 25%);
+}
+
+.ocean-background::before,
+.ocean-background::after {
+  content: "";
+  position: absolute;
+  width: 160%;
+  height: 320px;
+  left: -30%;
+  bottom: -190px;
+  border-radius: 50%;
+  border-top: 1px solid rgba(150, 204, 215, 0.18);
+  animation: oceanDrift 12s ease-in-out infinite alternate;
 }
 
 .ocean-background::after {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(226,189,118,.17) 1px, transparent 1px);
-  background-size: 55px 55px;
-  opacity: .25;
-  content: "";
-  animation: starDrift 30s linear infinite;
+  bottom: -220px;
+  border-color: rgba(217, 184, 120, 0.15);
+  animation-delay: -5s;
 }
 
-@keyframes starDrift {
-  to { background-position: 55px 110px; }
+@keyframes oceanDrift {
+  from { transform: translateX(-3%) rotate(-2deg); }
+  to { transform: translateX(3%) rotate(2deg); }
 }
 
 #game {
-  width: min(1100px, 94%);
+  position: relative;
+  z-index: 1;
+  width: min(100% - 32px, 1050px);
   min-height: 100vh;
-  margin: auto;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
 }
 
 .topbar {
+  min-height: 76px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 24px 5px;
-  border-bottom: 1px solid var(--border);
+  gap: 15px;
+  border-bottom: 1px solid rgba(217, 184, 120, 0.25);
 }
 
 .brand {
-  color: var(--gold);
+  color: var(--light-gold);
   font-family: 'Cinzel', serif;
-  font-weight: 800;
-  letter-spacing: 2px;
-  font-size: 1.05rem;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 3px;
 }
 
 .brand span:last-child {
-  color: var(--cream);
+  color: var(--white);
 }
 
 .brand-icon {
   margin-right: 7px;
+  color: #f1d79e;
+  text-shadow: 0 0 14px rgba(241, 215, 158, 0.7);
 }
 
 .edition {
   color: var(--muted);
-  font-size: .65rem;
+  font-size: 10px;
   letter-spacing: 2px;
   text-align: right;
 }
 
 #gameScreen {
   flex: 1;
-  padding: 35px 0;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0;
 }
 
 .intro-screen {
-  max-width: 850px;
-  margin: auto;
-  animation: appear .8s ease both;
+  width: 100%;
+  max-width: 760px;
+  text-align: center;
+  padding: 24px 12px 32px;
+  animation: introReveal 1s ease both;
 }
 
-@keyframes appear {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes introReveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .intro-label {
   color: var(--gold);
-  font-size: .7rem;
+  font-size: 11px;
+  letter-spacing: 4px;
   font-weight: 700;
-  letter-spacing: 3px;
+  margin-bottom: 20px;
 }
 
-h1 {
-  margin: 22px 0 14px;
-  color: var(--cream);
+.intro-screen h1 {
+  color: var(--white);
   font-family: 'Cinzel', serif;
-  font-size: clamp(2rem, 6vw, 4rem);
+  font-size: clamp(32px, 6vw, 58px);
   line-height: 1.2;
+  letter-spacing: 2px;
+  text-shadow: 0 5px 30px rgba(0, 0, 0, 0.4);
 }
 
-h1 span {
-  color: var(--gold);
-  text-shadow: 0 0 25px rgba(226,189,118,.2);
+.intro-screen h1 span {
+  color: var(--light-gold);
+  text-shadow: 0 0 24px rgba(217, 184, 120, 0.25);
 }
 
 .intro-description {
-  max-width: 580px;
-  margin: auto;
+  max-width: 520px;
+  margin: 18px auto;
   color: var(--muted);
-  font-size: .95rem;
+  font-size: 15px;
   line-height: 1.8;
 }
 
 .lighthouse-art {
   position: relative;
-  width: min(580px, 95%);
-  height: 285px;
-  margin: 32px auto;
+  width: min(100%, 540px);
+  height: 220px;
+  margin: 22px auto;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 18px;
   background:
-    radial-gradient(ellipse at 50% 15%, rgba(226,189,118,.2), transparent 50%),
-    linear-gradient(180deg, #315b68, #143747 70%, #092431);
-  box-shadow: 0 15px 45px rgba(0,0,0,.3);
+    radial-gradient(ellipse at 50% 100%, #24556a, transparent 60%),
+    linear-gradient(180deg, #102e43, #0b2537 75%, #102f40);
+  border: 1px solid rgba(217, 184, 120, 0.2);
 }
 
 .moon {
   position: absolute;
-  top: 28px;
-  right: 80px;
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
+  top: 25px;
+  right: 65px;
   border-radius: 50%;
-  background: #f1dfb4;
-  box-shadow: 0 0 35px rgba(241,223,180,.5);
+  background: #f0d9a7;
+  box-shadow: 0 0 35px rgba(240, 217, 167, 0.35);
 }
 
 .lighthouse {
   position: absolute;
-  bottom: 34px;
   left: 50%;
-  width: 110px;
-  height: 200px;
+  bottom: 32px;
+  width: 95px;
+  height: 155px;
   transform: translateX(-50%);
   z-index: 2;
 }
@@ -178,211 +212,267 @@ h1 span {
   position: absolute;
   top: 0;
   left: 24px;
-  width: 62px;
-  height: 42px;
-  border: 5px solid #d9bd87;
-  background: linear-gradient(90deg, #a75d46, #d68b60, #a75d46);
-  box-shadow: 0 0 22px rgba(255,211,130,.35);
+  width: 47px;
+  height: 35px;
+  background: linear-gradient(90deg, #b68c58, #f1d49b, #a47747);
+  border: 2px solid #f0d5a0;
+  border-radius: 8px 8px 2px 2px;
+  z-index: 2;
 }
 
 .tower-top::before {
-  position: absolute;
-  top: -11px;
-  left: -10px;
-  width: 72px;
-  height: 8px;
-  background: #e0bd7d;
   content: "";
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 59px;
+  height: 7px;
+  background: #d8b878;
+  border-radius: 4px;
 }
 
 .tower-body {
   position: absolute;
-  top: 42px;
-  left: 32px;
-  width: 46px;
-  height: 125px;
-  clip-path: polygon(13% 0, 87% 0, 100% 100%, 0 100%);
-  background: linear-gradient(90deg, #d2b17c, #f0dfb9, #b9915d);
+  top: 31px;
+  left: 17px;
+  width: 61px;
+  height: 102px;
+  background: linear-gradient(90deg, #b8a18a, #f2e1c5, #9e8974);
+  clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
 }
 
 .tower-window {
   position: absolute;
-  top: 25px;
-  left: 17px;
-  width: 12px;
-  height: 22px;
-  border-radius: 8px 8px 0 0;
-  background: #234c5b;
+  top: 18px;
+  left: 24px;
+  width: 13px;
+  height: 20px;
+  border-radius: 8px 8px 2px 2px;
+  background: #17364a;
+  border: 1px solid #d9b878;
 }
 
 .tower-window.second {
-  top: 76px;
-  left: 16px;
+  top: 57px;
 }
 
 .tower-base {
   position: absolute;
   bottom: 0;
-  left: 12px;
-  width: 86px;
-  height: 35px;
-  background: linear-gradient(90deg, #82664c, #c4a273, #82664c);
+  left: 5px;
+  width: 85px;
+  height: 13px;
+  border-radius: 3px;
+  background: #d5b783;
 }
 
 .light-beam {
   position: absolute;
-  z-index: -1;
-  top: 15px;
-  left: 45px;
-  width: 270px;
-  height: 95px;
-  transform: rotate(-8deg);
+  z-index: 3;
+  top: 10px;
+  left: 53px;
+  width: 220px;
+  height: 65px;
+  transform: rotate(-12deg);
   transform-origin: left center;
-  background: linear-gradient(90deg, rgba(255,224,157,.42), transparent);
-  clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%);
-  animation: beamGlow 3s ease-in-out infinite alternate;
+  background: linear-gradient(90deg, rgba(255, 225, 161, 0.45), transparent);
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+  animation: beamSweep 5s ease-in-out infinite alternate;
 }
 
-@keyframes beamGlow {
-  from { opacity: .45; }
-  to { opacity: 1; }
+@keyframes beamSweep {
+  from { transform: rotate(-18deg); opacity: 0.45; }
+  to { transform: rotate(12deg); opacity: 0.9; }
 }
 
 .ocean-waves {
   position: absolute;
-  right: -10%;
-  bottom: -40px;
   left: -10%;
-  height: 100px;
+  bottom: -30px;
+  width: 120%;
+  height: 75px;
   border-radius: 50% 50% 0 0;
-  background: linear-gradient(180deg, #23677a, #0b3447);
-  box-shadow: 0 -7px 25px rgba(94,186,199,.15);
+  background: linear-gradient(180deg, #1b5268, #092536);
+  border-top: 2px solid rgba(183, 220, 220, 0.25);
 }
 
 .mission-card {
-  max-width: 560px;
-  margin: 25px auto;
-  padding: 18px 22px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: rgba(12,36,47,.75);
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 17px 22px;
+  border: 1px solid rgba(217, 184, 120, 0.32);
+  border-radius: 12px;
+  background: rgba(7, 27, 41, 0.7);
 }
 
 .mission-card span {
   color: var(--gold);
-  font-size: .7rem;
-  font-weight: 700;
+  font-size: 11px;
   letter-spacing: 3px;
+  font-weight: 700;
 }
 
 .mission-card p {
-  margin-top: 10px;
-  color: #c1d0ce;
-  font-size: .86rem;
+  margin-top: 8px;
+  color: #c0d0d4;
+  font-size: 13px;
   line-height: 1.7;
 }
 
 .primary-button {
-  display: inline-flex;
-  min-height: 52px;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  padding: 0 30px;
-  border: 1px solid #f0d59d;
-  border-radius: 5px;
-  color: #102b35;
-  background: linear-gradient(110deg, #bd9657, #f0d59d, #bd9657);
-  background-size: 200% 100%;
-  font-family: 'Cinzel', serif;
-  font-size: .8rem;
+  min-width: 230px;
+  margin-top: 15px;
+  padding: 15px 25px;
+  color: #172b36;
+  background: linear-gradient(135deg, #f2d9a5, #c49a5c);
+  border: 1px solid #f6dfb0;
+  border-radius: 7px;
   font-weight: 800;
-  letter-spacing: 1.5px;
-  transition: .3s ease;
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(217, 184, 120, 0.17);
+  transition: transform 0.25s, box-shadow 0.25s, filter 0.25s;
+}
+
+.primary-button span {
+  margin-left: 12px;
+  font-size: 18px;
 }
 
 .primary-button:hover {
   transform: translateY(-3px);
-  background-position: 100% 0;
-  box-shadow: 0 10px 25px rgba(226,189,118,.22);
+  filter: brightness(1.08);
+  box-shadow: 0 12px 32px rgba(217, 184, 120, 0.3);
+}
+
+.primary-button:active {
+  transform: scale(0.97);
 }
 
 .level-indicator {
-  margin-top: 28px;
-  color: var(--muted);
-  font-size: .62rem;
+  margin-top: 22px;
+  color: #8faab4;
+  font-size: 10px;
   letter-spacing: 2px;
 }
 
-footer {
-  padding: 18px 0;
-  border-top: 1px solid var(--border);
-  color: #79949c;
-  font-size: .62rem;
-  letter-spacing: 2px;
-  text-align: center;
+.game-area {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(217, 184, 120, 0.38);
+  border-radius: 16px;
+  background: #071b28;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4);
+  animation: gameReveal 0.6s ease both;
+}
+
+@keyframes gameReveal {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: clamp(460px, 70vh, 650px);
+  touch-action: none;
+  cursor: pointer;
 }
 
 .hidden {
   display: none !important;
 }
 
-.game-area {
-  width: 100%;
-  min-height: 500px;
-  margin: 20px auto;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: 0 15px 45px rgba(0,0,0,.3);
-}
-
-#gameCanvas {
-  display: block;
-  width: 100%;
-  max-width: 850px;
-  height: auto;
-  min-height: 350px;
-  margin: auto;
-  border-radius: 8px;
-  background: #123c4c;
+footer {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #78929d;
+  border-top: 1px solid rgba(217, 184, 120, 0.17);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-align: center;
 }
 
 @media (max-width: 600px) {
+  #game {
+    width: min(100% - 20px, 1050px);
+  }
+
   .topbar {
-    align-items: flex-start;
+    min-height: 62px;
   }
 
   .brand {
-    font-size: .82rem;
-    letter-spacing: 1px;
+    font-size: 15px;
+    letter-spacing: 2px;
   }
 
   .edition {
-    max-width: 125px;
-    font-size: .55rem;
+    max-width: 130px;
+    font-size: 8px;
     line-height: 1.5;
   }
 
   #gameScreen {
-    padding: 25px 0;
+    padding: 18px 0;
+  }
+
+  .intro-screen {
+    padding: 20px 4px;
+  }
+
+  .intro-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .intro-description {
+    font-size: 13px;
   }
 
   .lighthouse-art {
-    height: 250px;
-  }
-
-  .moon {
-    right: 35px;
+    height: 190px;
   }
 
   .mission-card {
-    padding: 15px;
+    padding: 14px;
   }
 
-  .game-area {
-    padding: 8px;
-    min-height: 350px;
+  #gameCanvas {
+    height: 530px;
+  }
+
+  footer {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand {
+    font-size: 13px;
+  }
+
+  .edition {
+    max-width: 110px;
+    font-size: 7px;
+  }
+
+  #gameCanvas {
+    height: 500px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
