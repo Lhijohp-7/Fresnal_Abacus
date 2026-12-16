@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 10: PREMIUM LIGHTHOUSE & OCEAN EFFECTS */
+/* FRESNEL ABACUS — COMMIT 13: PREMIUM TUTORIAL SCREEN DESIGN */
 
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
@@ -107,6 +107,21 @@ button {
 @keyframes gameReveal {
   from { opacity: 0; transform: scale(.97); }
   to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tutorialReveal {
+  from { opacity: 0; transform: translateY(28px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tutorialGlow {
+  0%, 100% { box-shadow: 0 0 18px rgba(217,184,120,.05); }
+  50% { box-shadow: 0 0 28px rgba(217,184,120,.15); }
 }
 
 #game {
@@ -425,6 +440,173 @@ button {
   letter-spacing: 2px;
 }
 
+/* COMMIT 13 — TUTORIAL SCREEN */
+
+.tutorial-screen {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 34px 18px 38px;
+  text-align: center;
+  animation: tutorialReveal .75s ease both;
+}
+
+.tutorial-screen .intro-label {
+  margin-bottom: 12px;
+}
+
+.tutorial-screen h2 {
+  color: var(--white);
+  font-family: 'Cinzel', serif;
+  font-size: clamp(30px, 5vw, 46px);
+  letter-spacing: 3px;
+  line-height: 1.2;
+  text-shadow: 0 0 25px rgba(217,184,120,.16);
+}
+
+.tutorial-description {
+  max-width: 580px;
+  margin: 14px auto 28px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.tutorial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 25px 0;
+  text-align: left;
+}
+
+.tutorial-card {
+  position: relative;
+  min-height: 145px;
+  padding: 22px 20px;
+  overflow: hidden;
+  border: 1px solid rgba(217,184,120,.25);
+  border-radius: 13px;
+  background:
+    linear-gradient(145deg, rgba(19,53,70,.94), rgba(7,27,41,.96));
+  box-shadow: 0 9px 28px rgba(0,0,0,.18);
+  transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+  animation: cardReveal .65s ease both;
+}
+
+.tutorial-card:nth-child(2) { animation-delay: .08s; }
+.tutorial-card:nth-child(3) { animation-delay: .16s; }
+.tutorial-card:nth-child(4) { animation-delay: .24s; }
+
+.tutorial-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--light-gold), transparent);
+  opacity: .8;
+}
+
+.tutorial-card::after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  bottom: -45px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 1px solid rgba(217,184,120,.1);
+  box-shadow: 0 0 30px rgba(217,184,120,.04);
+  pointer-events: none;
+}
+
+.tutorial-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(242,217,165,.65);
+  box-shadow: 0 14px 32px rgba(0,0,0,.25), 0 0 22px rgba(217,184,120,.08);
+}
+
+.tutorial-card h3 {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 10px;
+  color: var(--light-gold);
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.tutorial-card p {
+  position: relative;
+  z-index: 1;
+  color: #b6c9ce;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.tutorial-card .tutorial-number {
+  display: inline-flex;
+  width: 27px;
+  height: 27px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  border: 1px solid rgba(217,184,120,.55);
+  border-radius: 50%;
+  color: var(--light-gold);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(217,184,120,.1);
+}
+
+.tutorial-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+  text-align: left;
+}
+
+.tutorial-controls > div {
+  padding: 17px 19px;
+  border: 1px solid rgba(100,170,190,.22);
+  border-radius: 11px;
+  background: rgba(5,24,37,.72);
+  box-shadow: inset 0 0 20px rgba(61,141,164,.035);
+}
+
+.tutorial-controls h3 {
+  margin-bottom: 9px;
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.tutorial-controls p {
+  color: #a9c0c8;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.tutorial-controls strong {
+  color: var(--light-gold);
+  font-weight: 700;
+}
+
+.tutorial-screen .primary-button {
+  margin-top: 12px;
+}
+
+.tutorial-screen .primary-button:hover {
+  animation: tutorialGlow 2s ease-in-out infinite;
+}
+
+/* GAME AREA */
+
 .game-area {
   position: relative;
   width: 100%;
@@ -521,6 +703,8 @@ footer {
   text-align: center;
 }
 
+/* RESPONSIVE DESIGN */
+
 @media (max-width: 600px) {
   #game { width: min(100% - 20px, 1050px); }
 
@@ -551,6 +735,52 @@ footer {
   .mobile-controls { display: grid; }
 
   footer { font-size: 8px; letter-spacing: 1.5px; }
+
+  .tutorial-screen {
+    padding: 25px 5px 30px;
+  }
+
+  .tutorial-description {
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .tutorial-grid {
+    gap: 10px;
+    margin: 19px 0;
+  }
+
+  .tutorial-card {
+    min-height: 155px;
+    padding: 16px 13px;
+  }
+
+  .tutorial-card h3 {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .tutorial-card p {
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .tutorial-controls {
+    gap: 9px;
+    margin: 18px 0;
+  }
+
+  .tutorial-controls > div {
+    padding: 13px 11px;
+  }
+
+  .tutorial-controls h3 {
+    font-size: 11px;
+  }
+
+  .tutorial-controls p {
+    font-size: 10px;
+  }
 }
 
 @media (max-width: 380px) {
@@ -559,6 +789,19 @@ footer {
   #gameCanvas { height: 440px; }
   .mobile-controls { gap: 6px; padding: 9px; }
   .mobile-controls button { min-height: 44px; }
+
+  .tutorial-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tutorial-card {
+    min-height: auto;
+    padding: 17px;
+  }
+
+  .tutorial-controls {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
