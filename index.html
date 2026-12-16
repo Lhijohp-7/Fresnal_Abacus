@@ -9,11 +9,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <div class="ocean-background"></div>
 
   <main id="game">
-
     <header class="topbar">
       <div class="brand">
         <span class="brand-icon">✦</span>
@@ -23,17 +21,10 @@
     </header>
 
     <section id="gameScreen">
-
       <div class="intro-screen" id="introScreen">
+        <div class="intro-label">THE LIGHTHOUSE KEEPER'S CHALLENGE</div>
 
-        <div class="intro-label">
-          THE LIGHTHOUSE KEEPER'S CHALLENGE
-        </div>
-
-        <h1>
-          THE ART OF<br>
-          <span>PERFECT ALIGNMENT</span>
-        </h1>
+        <h1>THE ART OF<br><span>PERFECT ALIGNMENT</span></h1>
 
         <p class="intro-description">
           Navigate the beacon-prism abacus.
@@ -57,9 +48,9 @@
         <div class="mission-card">
           <span>YOUR MISSION</span>
           <p>
-            Slide the beacon beads to balance every column
-            before the ledger locks. Watch the sea fog
-            and avoid the trailing shadow.
+            Match all four columns with their target numbers
+            before time runs out. Select a column and adjust
+            its beads using the controls.
           </p>
         </div>
 
@@ -68,21 +59,23 @@
         </button>
 
         <div class="level-indicator">
-          TWO LEVELS · ONE LIGHTHOUSE · ONE CHALLENGE
+          FIVE LEVELS · ONE LIGHTHOUSE · ONE CHALLENGE
         </div>
-
       </div>
 
       <div id="gameArea" class="game-area hidden">
         <canvas id="gameCanvas"></canvas>
+        <div class="mobile-controls">
+          <button id="mobileLeft" aria-label="Previous column">←</button>
+          <button id="mobileDown" aria-label="Decrease beads">−</button>
+          <button id="mobileUp" aria-label="Increase beads">+</button>
+          <button id="mobileRight" aria-label="Next column">→</button>
+          <button id="soundButton" aria-label="Toggle sound">SOUND ON</button>
+        </div>
       </div>
-
     </section>
 
-    <footer>
-      PRECISION · STRATEGY · THE LIGHT OF THE COAST
-    </footer>
-
+    <footer>PRECISION · STRATEGY · THE LIGHT OF THE COAST</footer>
   </main>
 
   <script src="script.js"></script>
