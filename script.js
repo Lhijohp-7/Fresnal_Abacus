@@ -1,5 +1,5 @@
 
-/* FRESNEL ABACUS — COMMIT 18: LEVEL CELEBRATION SYSTEM */
+/* FRESNEL ABACUS — COMMIT 18: LEVEL COMPLETION CELEBRATION */
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -72,86 +72,60 @@ let audioContext = null;
 let canvasWidth = 800;
 let canvasHeight = 600;
 
-/* CELEBRATION PARTICLES */
+/* COMMIT 18: CELEBRATION PARTICLES */
 
 let celebrationParticles = [];
-let celebrationFlash = 0;
-let celebrationTextTimer = 0;
 
 function createCelebrationBurst() {
   celebrationParticles = [];
 
   const centerX = canvasWidth / 2;
-  const centerY = canvasHeight * 0.43;
-  const particleCount = 100;
+  const centerY = canvasHeight / 2;
 
-  for (let i = 0; i < particleCount; i++) {
+  const colors = [
+    "#ffe7ae",
+    "#f2c879",
+    "#ffffff",
+    "#8ed8e5",
+    "#d9b878",
+    "#b5e5df"
+  ];
+
+  for (let i = 0; i < 100; i++) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = 1.5 + Math.random() * 5;
+    const speed = 70 + Math.random() * 230;
 
     celebrationParticles.push({
       x: centerX + (Math.random() - 0.5) * 100,
-      y: centerY + (Math.random() - 0.5) * 45,
+      y: centerY + (Math.random() - 0.5) * 60,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 1.5,
+      vy: Math.sin(angle) * speed - 45,
       size: 2 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
       life: 1,
-      decay: 0.008 + Math.random() * 0.012,
+      decay: 0.45 + Math.random() * 0.45,
       rotation: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 0.18,
-      shape: Math.random() > 0.5 ? "circle" : "diamond",
-      color: [
-        "#ffe7a8",
-        "#d9b878",
-        "#fff5d6",
-        "#8dd8dc",
-        "#f5bd72"
-      ][Math.floor(Math.random() * 5)]
+      spin: (Math.random() - 0.5) * 7
     });
   }
-
-  celebrationFlash = 1;
-  celebrationTextTimer = 2.2;
 }
 
-function updateCelebration(delta) {
-  celebrationParticles.forEach(particle => {
-    particle.x += particle.vx;
-    particle.y += particle.vy;
-    particle.vy += 0.035;
-    particle.vx *= 0.99;
-    particle.life -= particle.decay * (delta * 60);
-    particle.rotation += particle.spin;
+function updateCelebrationParticles(delta) {
+  celebrationParticles = celebrationParticles.filter(particle => {
+    particle.x += particle.vx * delta;
+    particle.y += particle.vy * delta;
+
+    particle.vy += 115 * delta;
+    particle.vx *= 0.985;
+    particle.rotation += particle.spin * delta;
+    particle.life -= particle.decay * delta;
+
+    return particle.life > 0;
   });
-
-  celebrationParticles = celebrationParticles.filter(
-    particle => particle.life > 0
-  );
-
-  celebrationFlash = Math.max(0, celebrationFlash - delta * 1.3);
-  celebrationTextTimer = Math.max(0, celebrationTextTimer - delta);
 }
 
 function drawCelebrationParticles() {
-  if (celebrationFlash > 0) {
-    const flash = ctx.createRadialGradient(
-      canvasWidth / 2,
-      canvasHeight * 0.43,
-      5,
-      canvasWidth / 2,
-      canvasHeight * 0.43,
-      canvasWidth * 0.65
-    );
-
-    flash.addColorStop(
-      0,
-      `rgba(255,225,160,${celebrationFlash * 0.18})`
-    );
-    flash.addColorStop(1, "rgba(255,225,160,0)");
-
-    ctx.fillStyle = flash;
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-  }
+  ctx.save();
 
   celebrationParticles.forEach(particle => {
     ctx.save();
@@ -162,40 +136,17 @@ function drawCelebrationParticles() {
     ctx.shadowColor = particle.color;
     ctx.shadowBlur = 12;
 
-    if (particle.shape === "diamond") {
-      ctx.beginPath();
-      ctx.moveTo(0, -particle.size);
-      ctx.lineTo(particle.size, 0);
-      ctx.lineTo(0, particle.size);
-      ctx.lineTo(-particle.size, 0);
-      ctx.closePath();
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.arc(0, 0, particle.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.fillRect(
+      -particle.size / 2,
+      -particle.size / 2,
+      particle.size,
+      particle.size * 1.8
+    );
 
     ctx.restore();
   });
 
-  ctx.globalAlpha = 1;
-  ctx.shadowBlur = 0;
-
-  if (celebrationTextTimer > 0 && gameState === "levelComplete") {
-    const pulse = 1 + Math.sin(animationTime * 7) * 0.035;
-
-    ctx.save();
-    ctx.translate(canvasWidth / 2, canvasHeight * 0.19);
-    ctx.scale(pulse, pulse);
-    ctx.textAlign = "center";
-    ctx.font = "bold 13px Georgia";
-    ctx.fillStyle = "#fff0c6";
-    ctx.shadowColor = "#f4d69a";
-    ctx.shadowBlur = 18;
-    ctx.fillText("✦  BEACON SUCCESSFULLY ALIGNED  ✦", 0, 0);
-    ctx.restore();
-  }
+  ctx.restore();
 }
 
 /* PAUSE BUTTON */
@@ -287,10 +238,10 @@ function playTone(frequency = 520, duration = 0.09) {
   } catch (error) {}
 }
 
-function playVictorySound() {
-  playTone(660, 0.15);
-  setTimeout(() => playTone(790, 0.17), 130);
-  setTimeout(() => playTone(990, 0.25), 270);
+function playCelebrationSound() {
+  playTone(660, 0.18);
+  setTimeout(() => playTone(820, 0.18), 140);
+  setTimeout(() => playTone(1040, 0.28), 280);
 }
 
 /* TUTORIAL */
@@ -318,7 +269,6 @@ function startGame() {
   levelIndex = 0;
   score = 0;
   celebrationParticles = [];
-  celebrationFlash = 0;
 
   beginLevel();
   resizeCanvas();
@@ -333,6 +283,7 @@ function beginLevel() {
   selectedColumn = 0;
   timeLeft = levels[levelIndex].time;
   gameState = "playing";
+  celebrationParticles = [];
 
   updatePauseButton();
   draw();
@@ -371,6 +322,7 @@ function gameLoop(timestamp) {
 
   if (gameState === "playing") {
     timeLeft -= delta;
+    animationTime += delta;
 
     if (timeLeft <= 0) {
       timeLeft = 0;
@@ -378,11 +330,13 @@ function gameLoop(timestamp) {
       updatePauseButton();
       playTone(160, 0.5);
     }
+  } else {
+    animationTime += delta;
   }
 
-  animationTime += delta;
-  updateCelebration(delta);
+  updateCelebrationParticles(delta);
   draw();
+
   lastTime = timestamp;
 
   if (gameState !== "intro") {
@@ -407,9 +361,10 @@ function adjustColumn(amount) {
   )) {
     score += Math.ceil(timeLeft) * 5;
     gameState = "levelComplete";
-    updatePauseButton();
+
     createCelebrationBurst();
-    playVictorySound();
+    updatePauseButton();
+    playCelebrationSound();
   }
 
   draw();
@@ -424,10 +379,9 @@ function nextLevel() {
     playTone(620, 0.15);
   } else {
     gameState = "complete";
-    createCelebrationBurst();
+    celebrationParticles = [];
     updatePauseButton();
     draw();
-    playVictorySound();
   }
 }
 
@@ -442,7 +396,6 @@ function replayExpedition() {
   levelIndex = 0;
   score = 0;
   celebrationParticles = [];
-  celebrationFlash = 0;
   gameArea.classList.remove("hidden");
   introScreen.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
@@ -454,14 +407,13 @@ function replayExpedition() {
 
 function returnToIntro() {
   gameState = "intro";
+  celebrationParticles = [];
   gameArea.classList.add("hidden");
   tutorialScreen.classList.add("hidden");
   introScreen.classList.remove("hidden");
   levelIndex = 0;
   score = 0;
   values = [];
-  celebrationParticles = [];
-  celebrationFlash = 0;
   updatePauseButton();
   draw();
 }
@@ -608,9 +560,7 @@ function drawAtmosphere(theme) {
   if (weather === "sunset") {
     const sunX = canvasWidth * 0.22;
     const sunY = canvasHeight * 0.35;
-    const sun = ctx.createRadialGradient(
-      sunX, sunY, 5, sunX, sunY, 95
-    );
+    const sun = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 95);
 
     sun.addColorStop(0, "rgba(255,213,151,.75)");
     sun.addColorStop(0.35, "rgba(255,164,111,.2)");
@@ -653,9 +603,7 @@ function drawAtmosphere(theme) {
       const x = ((animationTime * 13 + i * 190) % (canvasWidth + 260)) - 130;
       const y = canvasHeight * (0.25 + i * 0.12);
 
-      const fog = ctx.createRadialGradient(
-        x, y, 5, x, y, canvasWidth * 0.28
-      );
+      const fog = ctx.createRadialGradient(x, y, 5, x, y, canvasWidth * 0.28);
 
       fog.addColorStop(0, "rgba(220,232,224,.12)");
       fog.addColorStop(1, "rgba(220,232,224,0)");
@@ -669,9 +617,7 @@ function drawAtmosphere(theme) {
     const moonX = canvasWidth * 0.78;
     const moonY = canvasHeight * 0.27;
 
-    const halo = ctx.createRadialGradient(
-      moonX, moonY, 3, moonX, moonY, 100
-    );
+    const halo = ctx.createRadialGradient(moonX, moonY, 3, moonX, moonY, 100);
 
     halo.addColorStop(0, "rgba(249,227,168,.35)");
     halo.addColorStop(1, "rgba(249,227,168,0)");
@@ -1050,6 +996,9 @@ function draw() {
       `Excellent work. Your score: ${score}`,
       levelIndex === 4 ? "FINISH EXPEDITION" : "NEXT LEVEL"
     );
+
+    // Draw celebration particles above the level-complete overlay.
+    drawCelebrationParticles();
   }
 
   if (gameState === "failed") {
@@ -1069,8 +1018,6 @@ function draw() {
       "MAIN MENU"
     );
   }
-
-  drawCelebrationParticles();
 }
 
 /* COLUMN SELECTION */
