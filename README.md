@@ -4,64 +4,59 @@
 
 Fresnel Abacus is a browser-based 2D puzzle game inspired by lighthouse optics and coastal navigation.
 
-Your mission is to align the four columns of the abacus with their target values before time runs out. Complete all five levels to guide ships safely along the coast!
+Your mission is to align four abacus columns with their target values before time runs out. Complete all five levels and guide ships safely along the coast!
 
 ## 🎮 Features
 
 - Five progressively challenging levels.
-- Interactive abacus puzzle mechanics.
-- Animated ocean-inspired game environment.
-- Score and countdown timer.
-- Sound effects with an on/off option.
-- Keyboard, mouse, and mobile touch controls.
-- Level progress tracker.
-- Victory and retry screens.
-
-## 🧭 How to Play
-
-1. Press **Start Adventure**.
-2. Study the four target numbers.
-3. Select a column.
-4. Increase or decrease its value until it matches the target.
-5. Match all four columns before the timer reaches zero.
-6. Complete all five levels!
+- Five unique coastal environments.
+- Interactive four-column abacus puzzle.
+- Animated ocean, lighthouse beams, weather and particle effects.
+- Achievement medals and saved progress.
+- Score system and personal best record.
+- Countdown timer.
+- Pause and resume functionality.
+- Interactive tutorial.
+- Sound effects with sound toggle.
+- Keyboard, mouse and mobile touch controls.
 
 ## 🕹️ Controls
 
-### Laptop
-- Left / Right Arrow: Select a column.
-- Up Arrow: Increase its value.
-- Down Arrow: Decrease its value.
-- M: Toggle sound.
-- Enter: Continue after completing a level.
+| Action | Controls |
+|---|---|
+| Select column | Left / Right arrow |
+| Increase value | Up arrow |
+| Decrease value | Down arrow |
+| Pause / Resume | P |
+| Toggle sound | M |
+| Continue | Enter |
+| Return to menu | Escape |
 
-### Mobile
-- Use the on-screen arrow controls to select columns.
-- Use the up and down controls to adjust values.
-- Tap the sound button to toggle audio.
+Mobile players can use the on-screen touch controls.
 
-## 🏆 Levels
+## 🏆 Objective
 
-1. The First Beacon
-2. The Coastal Watch
-3. The Storm Approaches
-4. The Fogbound Channel
-5. The Final Lens
+Match all four abacus values with the target values displayed above them before the countdown reaches zero.
 
-## 🛠️ Technologies Used
+Complete all five levels to win the expedition and unlock the Master Navigator medal.
+
+## 🛠️ Technologies
 
 - HTML5
 - CSS3
 - JavaScript
 - HTML Canvas API
 - Web Audio API
+- Local Storage
 
-## 📱 Compatibility
+## 🚀 How to Play
 
-Designed for modern desktop and mobile browsers.
+Open the game in a modern web browser, select **Start Adventure**, and follow the tutorial.
 
-## 🚀 Project Goal
+No installation is required.
 
-Fresnel Abacus combines puzzle-solving, time management, and interactive visual design in a lighthouse-themed adventure.
+---
 
-**Align the numbers. Restore the light. Protect the coast!**
+**Fresnel Abacus — The Lighthouse Alignment Challenge**
+
+A browser-based educational puzzle game.
