@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071c2b">
+  <title>Fresnel Abacus | The Lighthouse Challenge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="ocean-background"></div>
+
+  <main id="game">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        FRESNEL <span>ABACUS</span>
+      </div>
+      <div class="edition">COASTAL LIGHTHOUSE · 1890</div>
+    </header>
+
+    <section id="gameScreen">
+
+      <div class="intro-screen" id="introScreen">
+
+        <div class="intro-label">
+          THE LIGHTHOUSE KEEPER'S CHALLENGE
+        </div>
+
+        <h1>
+          THE ART OF<br>
+          <span>PERFECT ALIGNMENT</span>
+        </h1>
+
+        <p class="intro-description">
+          Navigate the beacon-prism abacus.
+          Balance the columns. Preserve the lighthouse beam.
+        </p>
+
+        <div class="lighthouse-art">
+          <div class="moon"></div>
+          <div class="lighthouse">
+            <div class="light-beam"></div>
+            <div class="tower-top"></div>
+            <div class="tower-body">
+              <div class="tower-window"></div>
+              <div class="tower-window second"></div>
+            </div>
+            <div class="tower-base"></div>
+          </div>
+          <div class="ocean-waves"></div>
+        </div>
+
+        <div class="mission-card">
+          <span>YOUR MISSION</span>
+          <p>
+            Slide the beacon beads to balance every column
+            before the ledger locks. Watch the sea fog
+            and avoid the trailing shadow.
+          </p>
+        </div>
+
+        <button id="startButton" class="primary-button">
+          BEGIN EXPEDITION <span>→</span>
+        </button>
+
+        <div class="level-indicator">
+          TWO LEVELS · ONE LIGHTHOUSE · ONE CHALLENGE
+        </div>
+
+      </div>
+
+      <div id="gameArea" class="game-area hidden">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+
+    </section>
+
+    <footer>
+      PRECISION · STRATEGY · THE LIGHT OF THE COAST
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
